@@ -1,74 +1,62 @@
-import Input from "@/components/ui/Input";
-import { NavLink, useNavigate } from "react-router-dom";
-import { useForm, type SubmitHandler } from "react-hook-form";
+import Logo from "@/components/ui/Logo";
+import { APP_NAME } from "@/lib/config";
+import Button from "@/components/ui/Button";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { LoginFormSchema, type LoginFormType } from "@/types/LoginForm";
-import { Login as authLogin } from "@/api/auth";
+import { useMutation } from "@tanstack/react-query";
+import { useForm } from "react-hook-form";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { loginMutation } from "@/api-client/@tanstack/react-query.gen";
+import Input from "@/components/ui/Input";
+import { LoginFormSchema, type LoginFormType } from "@/features/auth/schemas";
+import { getErrorMessage } from "@/lib/api";
+import { saveToken } from "@/lib/auth";
+import { queryClient } from "@/lib/query-client";
 
 export default function Login() {
   const navigate = useNavigate();
+  // ProtectedRoute sends people here with the page they wanted; go back there after login.
+  const from = (useLocation().state as { from?: { pathname: string } } | null)?.from?.pathname ?? "/";
+  const login = useMutation({
+    ...loginMutation(),
+    onSuccess: (token) => {
+      queryClient.clear(); // never show a previous user's cached data
+      saveToken(token.access_token);
+      navigate(from, { replace: true });
+    },
+  });
 
   const {
     register,
     handleSubmit,
-    setError,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<LoginFormType>({
     resolver: zodResolver(LoginFormSchema),
-    defaultValues: {
-      username: "",
-      password: "",
-    },
+    defaultValues: { username: "", password: "" },
   });
-
-  const onSubmit: SubmitHandler<LoginFormType> = async (data) => {
-    const loginData = new URLSearchParams();
-    loginData.append("username", data.username);
-    loginData.append("password", data.password);
-
-    try {
-      const tokenRes = await authLogin(loginData);
-
-      const b64 = tokenRes.access_token
-        .split(".")[1]
-        .replace(/-/g, "+")
-        .replace(/_/g, "/");
-      const { id } = JSON.parse(atob(b64));
-
-      localStorage.setItem("token", tokenRes.access_token);
-      localStorage.setItem("user", data.username);
-      localStorage.setItem("userId", id);
-
-      navigate("/");
-    } catch (error) {
-      console.log("Login Failed: ", error);
-      setError("root", {
-        type: "manual",
-        message: "Invalid username or password!",
-      });
-    }
-  };
 
   return (
     <>
       <div className="flex min-h-full flex-col justify-center px-6 py-12 lg:px-8">
         <div className="sm:mx-auto sm:w-full sm:max-w-sm">
-          <img
-            alt="Your Company"
-            src="https://tailwindcss.com/plus-assets/img/logos/mark.svg?color=indigo&shade=500"
-            className="mx-auto h-10 w-auto"
-          />
-          <h2 className="mt-10 text-center text-2xl/9 font-bold tracking-tight text-white">
-            Log in to Twitter Copy
-          </h2>
+          <div className="flex justify-center">
+            <Logo />
+          </div>
+          <h1 className="mt-8 text-center text-2xl/9 font-bold tracking-tight text-white">
+            Log in to {APP_NAME}
+          </h1>
+          <p className="mt-2 text-center text-sm text-zinc-400">See what people are talking about.</p>
         </div>
 
-        <div className="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
-          <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
+        <div className="mt-8 rounded-2xl border border-white/10 bg-zinc-900/60 p-6 backdrop-blur sm:mx-auto sm:w-full sm:max-w-sm">
+          <form
+            className="space-y-6"
+            onSubmit={handleSubmit((values) => login.mutate({ body: values }))}
+          >
             <Input
               {...register("username")}
               label="Username"
               type="text"
+              autoComplete="username"
               required={true}
               error={errors.username?.message}
             />
@@ -76,27 +64,26 @@ export default function Login() {
               {...register("password")}
               label="Password"
               type="password"
+              autoComplete="current-password"
               error={errors.password?.message}
             />
-            {errors.root && (
-              <p className="text-xs text-red-600">{errors.root.message}</p>
+            {login.isError && (
+              <p role="alert" className="text-xs text-red-500">
+                {getErrorMessage(login.error)}
+              </p>
             )}
             <div>
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="flex w-full justify-center rounded-md bg-indigo-500 px-3 py-1.5 text-sm/6 font-semibold text-white hover:bg-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
-              >
-                {isSubmitting ? "Submitting..." : "Log In"}
-              </button>
+              <Button type="submit" disabled={login.isPending} className="w-full">
+                {login.isPending ? "Logging in..." : "Log In"}
+              </Button>
             </div>
           </form>
 
-          <p className="mt-10 text-center text-sm/6 text-gray-400">
+          <p className="mt-6 text-center text-sm/6 text-zinc-400">
             Not a member?{" "}
             <NavLink
-              to="/signin"
-              className="font-semibold text-indigo-400 hover:text-indigo-300"
+              to="/signup"
+              className="font-semibold text-brand-400 hover:text-brand-300"
             >
               Create an account
             </NavLink>

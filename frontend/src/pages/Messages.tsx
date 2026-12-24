@@ -1,57 +1,61 @@
-import { useEffect, useState } from "react";
-import type { Chat } from "@/types/Chat";
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { getChatsOptions } from "@/api-client/@tanstack/react-query.gen";
+import PageHeader from "@/components/ui/PageHeader";
 import SearchBar from "@/components/ui/SearchBar";
-import Chats from "@/components/layout/Chats";
-import Conversation from "@/components/layout/Conversation";
-import { useFetch } from "@/hooks/useFetch";
-import { fetchChats } from "@/api/chats";
+import StatusMessage from "@/components/ui/StatusMessage";
+import { useQueryParam } from "@/hooks/useQueryParam";
+import { getErrorMessage } from "@/lib/api";
+import { getSessionUser } from "@/lib/auth";
+import ChatList from "@/features/chats/ChatList";
+import Conversation from "@/features/chats/Conversation";
+import { getChatParticipants } from "@/features/chats/participants";
 
 export default function Messages() {
-  const [searchInput, setSearchInput] = useState("");
-  const [filteredChat, setFilteredChat] = useState<Chat[]>([]);
+  const [search, setSearch] = useState("");
+  // The open chat lives in the URL (?chat=3), so refresh and Back keep it open.
+  const [chatParam, setChatParam] = useQueryParam("chat");
+  const selectedChatId = Number.parseInt(chatParam, 10) || null;
+  const currentUserId = getSessionUser()?.id;
+  const chats = useQuery(getChatsOptions());
 
-  const [selectedChat, setSelectedChat] = useState<Chat | null>();
-
-  const { data, loading, error } = useFetch(fetchChats, []);
-
-  useEffect(() => {
-    let FILTERED_CHAT: Chat[] = [];
-    data
-      ? (FILTERED_CHAT = data.filter((chat) => {
-          return chat.participants[1].name
-            .toLowerCase()
-            .startsWith(searchInput.toLowerCase());
-        }))
-      : [];
-    setFilteredChat(FILTERED_CHAT);
-  }, [searchInput, data]);
-
-  const handleChange = (event: React.ChangeEvent<HTMLInputElement>): void => {
-    setSearchInput(event.target.value);
-  };
-
-  function handleChatClick(chat: Chat) {
-    setSelectedChat(chat);
-  }
+  const filteredChats = (chats.data ?? []).filter((chat) =>
+    getChatParticipants(chat, currentUserId)
+      .other.name.toLowerCase()
+      .startsWith(search.trim().toLowerCase()),
+  );
+  const selectedChat = chats.data?.find((chat) => chat.id === selectedChatId);
 
   return (
-    <div className="h-screen w-fit flex flex-row">
-      <section className="h-screen max-w-xl border-r border-gray-600">
-        <SearchBar placeholder="Search Messages" onChange={handleChange} />
-        {loading && <p>Loading Chats</p>}
-        {error && <p>Unable to load chats: {error.message}</p>}
-        {!searchInput && data ? (
-          <Chats chatList={data} onClick={handleChatClick} />
-        ) : filteredChat.length > 0 ? (
-          <Chats chatList={filteredChat} onClick={handleChatClick} />
+    <div className="flex h-full flex-row">
+      <section aria-label="Chats" className="flex h-full w-xl flex-col border-r border-white/10">
+        <PageHeader title="Messages" />
+        <SearchBar
+          label="Search chats"
+          placeholder="Search Messages"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+        />
+        {chats.isPending ? (
+          <StatusMessage tone="loading" message="Loading chats..." />
+        ) : chats.isError ? (
+          <StatusMessage
+            tone="error"
+            message={`Unable to load chats: ${getErrorMessage(chats.error)}`}
+            onRetry={() => chats.refetch()}
+          />
+        ) : filteredChats.length === 0 ? (
+          <StatusMessage tone="empty" message={search ? "No chats match your search." : "No chats yet."} />
         ) : (
-          <div className="h-screen w-full flex items-center justify-center">
-            Sorry no chat available
-          </div>
+          <ChatList
+            chats={filteredChats}
+            currentUserId={currentUserId}
+            selectedChatId={selectedChatId}
+            onSelect={(chatId) => setChatParam(String(chatId))}
+          />
         )}
       </section>
-
-      {selectedChat && <Conversation chat={selectedChat} />}
+      {selectedChat && <Conversation chat={selectedChat} currentUserId={currentUserId} />}
     </div>
   );
 }

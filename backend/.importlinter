@@ -1,0 +1,14 @@
+# Run: uvx --from import-linter lint-imports
+[importlinter]
+root_package = app
+
+[importlinter:contract:layers]
+name = Layers only import downward (web -> routers -> services -> clients -> models -> core)
+type = layers
+layers =
+    app.web
+    app.routers
+    app.services
+    app.clients
+    app.models
+    app.core

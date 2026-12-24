@@ -1,24 +1,15 @@
-import React from "react";
+import type { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
+import { clearSession, getToken, isTokenExpired } from "@/lib/auth";
 
-export function ProtectedRoute({ children }: { children: React.ReactNode }) {
+export function ProtectedRoute({ children }: { children: ReactNode }) {
   const location = useLocation();
-  const token = localStorage.getItem("token");
+  const token = getToken();
 
-  if (!token) return <Navigate to="/login" state={{ from: location }} />;
-  // Optionally validate expiry: parse JWT exp claim and treat as expired if past
-  try {
-    const b64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
-    const { exp } = JSON.parse(atob(b64));
-    // Example JWT:  header.eyJ1c2VySWQiOjEyMywiZXhwIjoxNzUyMDAwMDAwfQ.signature
-    // -> Decodes the payload to { userId: 123, exp: 1752000000 } and extracts `exp`
-    if (exp && Date.now() / 1000 > exp) {
-      localStorage.clear();
-      return <Navigate to="/login" state={{ from: location }} />;
-    }
-  } catch {
-    // malformed token — fall through and let the API call fail
+  if (!token || isTokenExpired(token)) {
+    clearSession();
+    return <Navigate to="/login" replace state={{ from: location }} />;
   }
-
+  // A malformed token passes through; the first API call then returns 401 and the client logs out.
   return children;
 }

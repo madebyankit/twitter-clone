@@ -1,23 +1,28 @@
-import Input from "@/components/ui/Input";
+import type { ChangeEvent } from "react";
 import SearchIcon from "@/components/ui/Icons/SearchIcon";
-import type { SearchInput } from "@/types/Input";
 
-export default function SearchBar({ placeholder, onChange }: SearchInput) {
+interface SearchBarProps {
+  label: string;
+  placeholder?: string;
+  value?: string;
+  onChange: (event: ChangeEvent<HTMLInputElement>) => void;
+}
+
+export default function SearchBar({ label, placeholder, value, onChange }: SearchBarProps) {
   return (
-    <div className="h-fit flex flex-row items-end gap-2 p-4 border-b border-gray-600">
-      <Input
-        type="text"
-        name="search"
-        placeholder={placeholder}
-        onChange={onChange}
-      />
-      <button
-        type="button"
-        aria-label="Submit"
-        className="rounded-full p-2.5 text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800"
-      >
+    <div role="search" className="border-b border-white/10 px-4 py-3">
+      <label className="flex items-center gap-3 rounded-full border border-transparent bg-white/[0.06] px-4 py-2.5 text-zinc-500 transition-colors focus-within:border-brand-500 focus-within:bg-transparent focus-within:text-brand-400">
         <SearchIcon />
-      </button>
+        <input
+          type="search"
+          name="search"
+          aria-label={label}
+          placeholder={placeholder}
+          value={value}
+          onChange={onChange}
+          className="w-full bg-transparent text-[15px] text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
+        />
+      </label>
     </div>
   );
 }

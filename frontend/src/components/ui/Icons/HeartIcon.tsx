@@ -1,7 +1,8 @@
 export default function HeartIcon() {
   return (
     <svg
-      className="w-5 h-5 stroke-current fill-none group-hover:fill-red-500"
+      aria-hidden="true"
+      className="size-[18px] stroke-current fill-none"
       viewBox="0 0 24 24"
       strokeWidth={2}
     >

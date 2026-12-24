@@ -1,7 +1,8 @@
 export default function CommentIcon() {
   return (
     <svg
-      className="w-5 h-5 fill-none stroke-current"
+      aria-hidden="true"
+      className="size-[18px] fill-none stroke-current"
       viewBox="0 0 24 24"
       strokeWidth={2}
     >

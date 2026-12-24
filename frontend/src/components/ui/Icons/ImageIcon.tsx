@@ -1,6 +1,7 @@
 export default function ImageIcon() {
   return (
     <svg
+      aria-hidden="true"
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 36 36"
       fill="currentColor"
