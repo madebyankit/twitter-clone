@@ -17,8 +17,8 @@ from app.routers.users.router import router as users_router
 def create_app() -> FastAPI:
     configure_logging()
     app = FastAPI(
-        title="Twitter Clone API",
-        description="Backend powering the Twitter clone app.",
+        title="Echo API",
+        description="Backend for Echo, a Twitter-style social app.",
         version="0.1.0",
         # Operation ids = route function names, so the generated frontend client gets names like `getPosts`.
         generate_unique_id_function=lambda route: route.name,

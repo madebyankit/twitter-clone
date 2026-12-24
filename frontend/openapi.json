@@ -1,8 +1,8 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Twitter Clone API",
-    "description": "Backend powering the Twitter clone app.",
+    "title": "Echo API",
+    "description": "Backend for Echo, a Twitter-style social app.",
     "version": "0.1.0"
   },
   "paths": {

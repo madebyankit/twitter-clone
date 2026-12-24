@@ -1,5 +1,6 @@
 import type { MessageRead } from "@/api-client";
 import Avatar from "@/components/ui/Avatar";
+import { formatRelativeTime } from "@/lib/time";
 
 interface ChatPreviewProps {
   name: string;
@@ -22,7 +23,7 @@ export default function ChatPreview({
           <p className="truncate font-medium">{name}</p>
           {lastMessage && (
             <time dateTime={lastMessage.created_at} className="shrink-0 text-xs text-gray-400">
-              {new Date(lastMessage.created_at).toLocaleDateString()}
+              {formatRelativeTime(lastMessage.created_at)}
             </time>
           )}
         </div>

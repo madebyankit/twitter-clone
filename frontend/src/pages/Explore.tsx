@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { searchUsersOptions } from "@/api-client/@tanstack/react-query.gen";
+import PageHeader from "@/components/ui/PageHeader";
 import SearchBar from "@/components/ui/SearchBar";
 import StatusMessage from "@/components/ui/StatusMessage";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -17,6 +18,7 @@ export default function Explore() {
 
   return (
     <div className="flex h-full w-xl flex-col">
+      <PageHeader title="Explore" />
       <SearchBar
         label="Search people"
         placeholder="Search people by name or username..."

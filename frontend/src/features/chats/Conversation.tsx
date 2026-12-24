@@ -8,6 +8,7 @@ import {
   markChatReadMutation,
   sendMessageMutation,
 } from "@/api-client/@tanstack/react-query.gen";
+import Avatar from "@/components/ui/Avatar";
 import Input from "@/components/ui/Input";
 import { getErrorMessage } from "@/lib/api";
 import { invalidateOperations } from "@/lib/query-client";
@@ -60,7 +61,10 @@ export default function Conversation({ chat, currentUserId }: ConversationProps)
 
   return (
     <section aria-label={`Conversation with ${other.name}`} className="flex h-full w-xl flex-col">
-      <h2 className="bg-gray-800 p-4 text-xl font-medium">{other.name}</h2>
+      <header className="flex h-14 shrink-0 items-center gap-3 border-b border-gray-600 px-4">
+        <Avatar name={other.name} src={other.profile_img_url} className="size-8" />
+        <h2 className="truncate text-lg font-bold">{other.name}</h2>
+      </header>
       {markReadFailed && (
         <p role="alert" className="bg-red-950 px-4 py-2 text-sm text-red-300">
           Could not mark this chat as read.

@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { getChatsOptions } from "@/api-client/@tanstack/react-query.gen";
+import PageHeader from "@/components/ui/PageHeader";
 import SearchBar from "@/components/ui/SearchBar";
 import StatusMessage from "@/components/ui/StatusMessage";
 import { useQueryParam } from "@/hooks/useQueryParam";
@@ -28,6 +29,7 @@ export default function Messages() {
   return (
     <div className="flex h-full flex-row">
       <section aria-label="Chats" className="flex h-full w-xl flex-col border-r border-gray-600">
+        <PageHeader title="Messages" />
         <SearchBar
           label="Search chats"
           placeholder="Search Messages"

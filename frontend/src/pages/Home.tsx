@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { getPostsOptions } from "@/api-client/@tanstack/react-query.gen";
+import PageHeader from "@/components/ui/PageHeader";
 import StatusMessage from "@/components/ui/StatusMessage";
 import { getErrorMessage } from "@/lib/api";
 import NewPostForm from "@/features/posts/NewPostForm";
@@ -21,5 +22,15 @@ export default function Home() {
       />
     );
   }
-  return <PostList posts={posts.data} header={<NewPostForm />} />;
+  return (
+    <PostList
+      posts={posts.data}
+      header={
+        <>
+          <PageHeader title="Home" />
+          <NewPostForm />
+        </>
+      }
+    />
+  );
 }

@@ -1,15 +1,20 @@
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import Avatar from "@/components/ui/Avatar";
+import BellIcon from "@/components/ui/Icons/BellIcon";
+import CompassIcon from "@/components/ui/Icons/CompassIcon";
+import HomeIcon from "@/components/ui/Icons/HomeIcon";
+import MailIcon from "@/components/ui/Icons/MailIcon";
+import Logo from "@/components/ui/Logo";
 import LogoutModal from "@/features/auth/LogoutModal";
-import { getSessionUser } from "@/lib/auth";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { cn } from "@/lib/cn";
 
 const NAV_ITEMS = [
-  { to: "/", label: "Home", end: true },
-  { to: "/explore", label: "Explore", end: false },
-  { to: "/notification", label: "Notifications", end: false },
-  { to: "/messages", label: "Messages", end: false },
+  { to: "/", label: "Home", end: true, Icon: HomeIcon },
+  { to: "/explore", label: "Explore", end: false, Icon: CompassIcon },
+  { to: "/notification", label: "Notifications", end: false, Icon: BellIcon },
+  { to: "/messages", label: "Messages", end: false, Icon: MailIcon },
 ];
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
@@ -20,29 +25,27 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
 
 export default function SidebarNavigation() {
   const [isLogoutOpen, setIsLogoutOpen] = useState(false);
-  const username = getSessionUser()?.username ?? "";
+  const { username, profile } = useCurrentUser();
 
   return (
     <>
-      <aside className="h-screen w-56 shrink-0 border-r border-gray-600 p-2">
-        <nav aria-label="Main" className="flex h-full flex-col justify-between px-4">
+      <aside className="h-screen w-64 shrink-0 border-r border-gray-600 p-2">
+        <nav aria-label="Main" className="flex h-full flex-col justify-between px-2">
           <div className="flex flex-col gap-6">
-            <NavLink
-              to="/"
-              className="grid h-12 w-full place-content-center rounded-lg bg-gray-800 text-sm font-semibold text-gray-300"
-            >
-              Logo
+            <NavLink to="/" aria-label="Home" className="flex h-14 items-center px-3">
+              <Logo />
             </NavLink>
-            <ul className="flex flex-col gap-4 sm:gap-6">
+            <ul className="flex flex-col gap-1">
               {NAV_ITEMS.map((item) => (
                 <li key={item.to}>
                   <NavLink
                     to={item.to}
                     end={item.end}
                     className={(state) =>
-                      cn("block rounded px-3 py-1.5 text-center text-sm sm:px-4", linkClass(state))
+                      cn("flex items-center gap-4 rounded-full px-4 py-3 text-lg", linkClass(state))
                     }
                   >
+                    <item.Icon />
                     {item.label}
                   </NavLink>
                 </li>
@@ -53,15 +56,18 @@ export default function SidebarNavigation() {
           <div className="border-t border-gray-600 pb-4 pt-2">
             <NavLink
               to={`/profile/${username}`}
-              className={(state) => cn("flex items-center gap-2 rounded p-4", linkClass(state))}
+              className={(state) => cn("flex items-center gap-3 rounded-full p-3", linkClass(state))}
             >
-              <Avatar name={username} />
-              <span className="truncate text-xs font-medium text-white">{username}</span>
+              <Avatar name={profile?.name ?? username} src={profile?.profile_img_url} />
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-semibold text-white">{profile?.name ?? username}</span>
+                <span className="block truncate text-xs text-gray-400">@{username}</span>
+              </span>
             </NavLink>
             <button
               type="button"
               onClick={() => setIsLogoutOpen(true)}
-              className="block w-full rounded px-3 py-1.5 text-center text-sm transition-colors hover:bg-white/10 hover:text-white sm:px-4"
+              className="mt-1 block w-full rounded-full px-4 py-2 text-left text-sm text-gray-400 transition-colors hover:bg-white/10 hover:text-white"
             >
               Logout
             </button>

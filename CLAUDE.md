@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-A Twitter-style social app (posts with images, comments, follows, profiles, 1:1 chats). FastAPI + Postgres backend, React + TypeScript frontend. Everything runs locally with Docker.
+**Echo**, a Twitter-style social app (posts with images, comments, follows, profiles, 1:1 chats). The product name lives in `APP_NAME` (`frontend/src/lib/config.ts`). FastAPI + Postgres backend, React + TypeScript frontend. Everything runs locally with Docker.
 
 ## Commands
 

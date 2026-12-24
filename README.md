@@ -1,6 +1,6 @@
-# Twitter Clone
+# Echo
 
-A full-stack social media app modelled on Twitter's core features, built with **FastAPI + PostgreSQL** and **React + TypeScript**. It runs entirely on your machine: one `docker compose up` starts the database, the API and the web app, with demo data already loaded.
+**Echo** is a Twitter-style social media app: a full-stack clone of Twitter's core features, built with **FastAPI + PostgreSQL** and **React + TypeScript**. It runs entirely on your machine: one `docker compose up` starts the database, the API and the web app, with demo data already loaded.
 
 ## Features
 

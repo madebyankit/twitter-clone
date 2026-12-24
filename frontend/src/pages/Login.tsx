@@ -1,3 +1,5 @@
+import Logo from "@/components/ui/Logo";
+import { APP_NAME } from "@/lib/config";
 import Button from "@/components/ui/Button";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
@@ -36,11 +38,11 @@ export default function Login() {
     <>
       <div className="flex min-h-full flex-col justify-center px-6 py-12 lg:px-8">
         <div className="sm:mx-auto sm:w-full sm:max-w-sm">
-          <div className="mx-auto grid h-12 w-40 place-content-center rounded-lg bg-gray-800 text-sm font-semibold text-gray-300">
-            Logo
+          <div className="flex justify-center">
+            <Logo />
           </div>
           <h1 className="mt-10 text-center text-2xl/9 font-bold tracking-tight text-white">
-            Log in to Twitter Copy
+            Log in to {APP_NAME}
           </h1>
         </div>
 
