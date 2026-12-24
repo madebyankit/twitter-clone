@@ -88,6 +88,7 @@ typings/
 # Python / FastAPI
 __pycache__/
 venv/
+.venv/
 *.py[cod]
 *$py.class
 *.so
@@ -96,8 +97,6 @@ develop-eggs/
 downloads/
 eggs/
 .eggs/
-lib/
-lib64/
 parts/
 sdist/
 var/
@@ -115,7 +114,9 @@ htmlcov/
 dmypy.json
 Pipfile.lock
 poetry.lock
-.python-version
 celerybeat-schedule
 .coverage.*
 nosetests.xml
+
+# Locally stored image uploads
+backend/uploads/

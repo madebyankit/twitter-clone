@@ -28,7 +28,7 @@ export default function NewPost() {
       if (data.image && data.image.length > 0) {
         formData.append("image", data.image.item(0) ?? "");
       }
-      const res = await createPost(formData);
+      await createPost(formData);
       window.location.reload();
     } catch (error) {
       console.log("Could not post tweet ", error);

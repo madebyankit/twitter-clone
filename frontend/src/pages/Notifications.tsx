@@ -1,16 +1,12 @@
 import { NOTIFICATIONS } from "@/data/Notifications";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Notification from "@/components/layout/Notification";
 import type { Notification as Notify } from "@/types/Notification";
 
 export default function Notifications() {
-  const [notifications, setNotifications] = useState<Notify[]>([]);
-
-  useEffect(() => {
-    let unreadNotification: Notify[] = [];
-    unreadNotification = NOTIFICATIONS.filter((n) => n.header.is_read == false);
-    setNotifications(unreadNotification);
-  }, []);
+  const [notifications, setNotifications] = useState<Notify[]>(() =>
+    NOTIFICATIONS.filter((n) => !n.header.is_read),
+  );
 
   return (
     <div className="h-screen min-w-xl w-fit flex flex-col">

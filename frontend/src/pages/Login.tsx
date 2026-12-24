@@ -4,6 +4,7 @@ import { useForm, type SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LoginFormSchema, type LoginFormType } from "@/types/LoginForm";
 import { Login as authLogin } from "@/api/auth";
+import { decodeToken } from "@/lib/auth";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -29,15 +30,11 @@ export default function Login() {
     try {
       const tokenRes = await authLogin(loginData);
 
-      const b64 = tokenRes.access_token
-        .split(".")[1]
-        .replace(/-/g, "+")
-        .replace(/_/g, "/");
-      const { id } = JSON.parse(atob(b64));
+      const id = decodeToken(tokenRes.access_token)?.id;
 
       localStorage.setItem("token", tokenRes.access_token);
       localStorage.setItem("user", data.username);
-      localStorage.setItem("userId", id);
+      localStorage.setItem("userId", String(id));
 
       navigate("/");
     } catch (error) {

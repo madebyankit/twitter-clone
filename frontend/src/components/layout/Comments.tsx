@@ -33,7 +33,7 @@ export default function Comments({
 
   const onSubmit: SubmitHandler<CommentInputType> = async (data) => {
     try {
-      const res = await createComment(postId, data.text);
+      await createComment(postId, data.text);
       window.location.reload();
     } catch (error) {
       console.log("Could not post comment ", error);

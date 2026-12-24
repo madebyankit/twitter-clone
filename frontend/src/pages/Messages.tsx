@@ -1,30 +1,24 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { Chat } from "@/types/Chat";
 import SearchBar from "@/components/ui/SearchBar";
 import Chats from "@/components/layout/Chats";
 import Conversation from "@/components/layout/Conversation";
 import { useFetch } from "@/hooks/useFetch";
 import { fetchChats } from "@/api/chats";
+import { getChatParticipants } from "@/utils/user";
 
 export default function Messages() {
   const [searchInput, setSearchInput] = useState("");
-  const [filteredChat, setFilteredChat] = useState<Chat[]>([]);
-
   const [selectedChat, setSelectedChat] = useState<Chat | null>();
 
   const { data, loading, error } = useFetch(fetchChats, []);
 
-  useEffect(() => {
-    let FILTERED_CHAT: Chat[] = [];
-    data
-      ? (FILTERED_CHAT = data.filter((chat) => {
-          return chat.participants[1].name
-            .toLowerCase()
-            .startsWith(searchInput.toLowerCase());
-        }))
-      : [];
-    setFilteredChat(FILTERED_CHAT);
-  }, [searchInput, data]);
+  // Filter on the other participant, not a fixed index (that is sometimes the logged-in user).
+  const filteredChat = (data ?? []).filter((chat) =>
+    getChatParticipants(chat)
+      .chatUser.name.toLowerCase()
+      .startsWith(searchInput.toLowerCase()),
+  );
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>): void => {
     setSearchInput(event.target.value);

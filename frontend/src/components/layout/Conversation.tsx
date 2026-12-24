@@ -28,7 +28,7 @@ export default function Conversation({ chat }: { chat: Chat }) {
 
   const onSubmit: SubmitHandler<MessageType> = async (data) => {
     try {
-      const res = await sendMessage(chat.id, data.text);
+      await sendMessage(chat.id, data.text);
       window.location.reload();
     } catch (error) {
       console.log("Send message Failed: ", error);

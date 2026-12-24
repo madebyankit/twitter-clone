@@ -17,6 +17,7 @@ export function useFetch<T>(
 
   useEffect(() => {
     const id = ++callId.current;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- temporary: hook is replaced by TanStack Query
     setLoading(true);
     setError(null);
 
@@ -43,6 +44,7 @@ export function useFetch<T>(
       // Ignore stale responses from older requests;
       // only the latest request may update state.
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- callers pass deps explicitly
   }, deps);
 
   return { data, loading, error };

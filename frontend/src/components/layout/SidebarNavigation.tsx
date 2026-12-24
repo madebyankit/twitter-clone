@@ -8,7 +8,7 @@ export default function SidebarNavigation() {
   const [isLogoutOpen, setIsLogoutOpen] = useState(false);
   return (
     <>
-      <aside className="w-56 h-screen border-r border-gray-600" p-2>
+      <aside className="w-56 h-screen border-r border-gray-600 p-2">
         <nav className="h-full flex flex-col justify-between px-4">
           <div className="flex flex-col gap-6">
             <NavLink
