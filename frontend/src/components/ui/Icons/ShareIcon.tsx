@@ -2,7 +2,7 @@ export default function ShareIcon() {
   return (
     <svg
       aria-hidden="true"
-      className="w-5 h-5 fill-none stroke-current"
+      className="size-[18px] fill-none stroke-current"
       viewBox="0 0 24 24"
       strokeWidth={2}
     >

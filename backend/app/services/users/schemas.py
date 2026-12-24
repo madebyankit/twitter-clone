@@ -26,8 +26,11 @@ class UserPreview(BaseModel):
     id: int
     name: str
     username: str
+    bio: str | None = None
     profile_img_url: str | None = None
     follower_count: int
+    is_following: bool
+    """The current user follows this user."""
 
 
 class UserProfile(BaseModel):

@@ -10,38 +10,46 @@ from app.models import Follow, Post, User
 from app.services.users.schemas import UserPreview, UserProfile, UserPublic
 
 
-def _previews(db: Session, users: Sequence[User]) -> list[UserPreview]:
+def _previews(db: Session, viewer_id: int, users: Sequence[User]) -> list[UserPreview]:
+    user_ids = [user.id for user in users]
     follower_counts = dict(
         db.execute(
             select(Follow.following_id, func.count(Follow.id))
-            .where(Follow.following_id.in_([user.id for user in users]))
+            .where(Follow.following_id.in_(user_ids))
             .group_by(Follow.following_id)
         ).all()
+    )
+    followed_by_viewer = set(
+        db.scalars(
+            select(Follow.following_id).where(Follow.follower_id == viewer_id, Follow.following_id.in_(user_ids))
+        )
     )
     return [
         UserPreview(
             id=user.id,
             name=user.name,
             username=user.username,
+            bio=user.bio,
             profile_img_url=user.profile_img_url,
             follower_count=follower_counts.get(user.id, 0),
+            is_following=user.id in followed_by_viewer,
         )
         for user in users
     ]
 
 
-def list_previews(db: Session, ids: list[int] | None) -> list[UserPreview]:
+def list_previews(db: Session, viewer_id: int, ids: list[int] | None) -> list[UserPreview]:
     """Previews for the given user ids, or for every user when ids is None."""
-    query = select(User) if ids is None else select(User).where(User.id.in_(ids))
-    return _previews(db, db.scalars(query).all())
+    query = select(User).order_by(User.id) if ids is None else select(User).where(User.id.in_(ids)).order_by(User.id)
+    return _previews(db, viewer_id, db.scalars(query).all())
 
 
-def search(db: Session, query: str) -> list[UserPreview]:
+def search(db: Session, viewer_id: int, query: str) -> list[UserPreview]:
     """Users whose name or username contains the query, case-insensitively. % and _ match literally."""
     escaped = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     pattern = f"%{escaped}%"
     users = db.scalars(select(User).where(or_(User.name.ilike(pattern), User.username.ilike(pattern)))).all()
-    return _previews(db, users)
+    return _previews(db, viewer_id, users)
 
 
 def get_profile(db: Session, username: str) -> UserProfile:

@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { Outlet, useParams } from "react-router-dom";
 import { getUserProfileOptions } from "@/api-client/@tanstack/react-query.gen";
+import PageHeader from "@/components/ui/PageHeader";
 import StatusMessage from "@/components/ui/StatusMessage";
+import { pluralize } from "@/lib/pluralize";
 import { getErrorMessage } from "@/lib/api";
 import ProfileHeader from "@/features/profile/ProfileHeader";
 import ProfileTabs from "@/features/profile/ProfileTabs";
@@ -22,9 +24,10 @@ export default function ProfileLayout() {
       )}
       {profile.data && (
         <>
-          <ProfileHeader user={profile.data.base_data} />
-          <ProfileTabs username={profile.data.base_data.username} />
-          <div className="min-h-0 flex-1">
+          <PageHeader title={profile.data.base_data.name} subtitle={pluralize(profile.data.posts.length, "post")} />
+          <div className="min-h-0 flex-1 overflow-y-auto no-scrollbar">
+            <ProfileHeader profile={profile.data} />
+            <ProfileTabs username={profile.data.base_data.username} />
             <Outlet context={profile.data} />
           </div>
         </>

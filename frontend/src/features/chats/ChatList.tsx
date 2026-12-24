@@ -21,14 +21,14 @@ export default function ChatList({
       {chats.map((chat) => {
         const { other } = getChatParticipants(chat, currentUserId);
         return (
-          <li key={chat.id} className="border-b border-gray-600">
+          <li key={chat.id}>
             <button
               type="button"
               onClick={() => onSelect(chat.id)}
               aria-current={chat.id === selectedChatId ? "true" : undefined}
               className={cn(
-                "block w-full text-left hover:bg-white/5",
-                chat.id === selectedChatId && "bg-white/10",
+                "block w-full border-r-2 text-left transition-colors hover:bg-white/[0.03]",
+                chat.id === selectedChatId ? "border-brand-500 bg-white/[0.05]" : "border-transparent",
               )}
             >
               <ChatPreview

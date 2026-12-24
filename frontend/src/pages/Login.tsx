@@ -41,12 +41,13 @@ export default function Login() {
           <div className="flex justify-center">
             <Logo />
           </div>
-          <h1 className="mt-10 text-center text-2xl/9 font-bold tracking-tight text-white">
+          <h1 className="mt-8 text-center text-2xl/9 font-bold tracking-tight text-white">
             Log in to {APP_NAME}
           </h1>
+          <p className="mt-2 text-center text-sm text-zinc-400">See what people are talking about.</p>
         </div>
 
-        <div className="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
+        <div className="mt-8 rounded-2xl border border-white/10 bg-zinc-900/60 p-6 backdrop-blur sm:mx-auto sm:w-full sm:max-w-sm">
           <form
             className="space-y-6"
             onSubmit={handleSubmit((values) => login.mutate({ body: values }))}
@@ -78,11 +79,11 @@ export default function Login() {
             </div>
           </form>
 
-          <p className="mt-10 text-center text-sm/6 text-gray-400">
+          <p className="mt-6 text-center text-sm/6 text-zinc-400">
             Not a member?{" "}
             <NavLink
               to="/signup"
-              className="font-semibold text-indigo-400 hover:text-indigo-300"
+              className="font-semibold text-brand-400 hover:text-brand-300"
             >
               Create an account
             </NavLink>

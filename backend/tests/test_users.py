@@ -10,6 +10,15 @@ def test_users_by_ids_include_follower_count(client, register):
     assert counts == {"ann": 2, "bob": 0}
 
 
+def test_previews_say_whether_i_follow_each_user(client, register):
+    ann, bob, cat = register("ann"), register("bob"), register("cat")
+    client.post("/follow", params={"uid": bob["id"]}, headers=ann["headers"])
+
+    response = client.get("/user", params={"ids": [bob["id"], cat["id"]]}, headers=ann["headers"])
+
+    assert {u["username"]: u["is_following"] for u in response.json()} == {"bob": True, "cat": False}
+
+
 def test_users_without_ids_returns_everyone(client, register):
     ann = register("ann")
     register("bob")

@@ -33,10 +33,13 @@ export default function CommentsPanel({ postId, comments }: CommentsPanelProps) 
   });
 
   return (
-    <section aria-label="Comments" className="flex h-full w-xl flex-col border-l border-gray-600">
+    <section aria-label="Comments" className="flex h-full w-xl flex-col border-l border-white/10 bg-zinc-950">
+      <header className="flex h-14 shrink-0 items-center border-b border-white/10 px-4">
+        <h2 className="text-lg font-bold">Comments</h2>
+      </header>
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto no-scrollbar">
         {comments.length === 0 ? (
-          <p className="flex flex-1 items-center justify-center text-sm text-gray-400">
+          <p className="flex flex-1 items-center justify-center text-sm text-zinc-400">
             No comments yet. Be the first one.
           </p>
         ) : (
@@ -51,7 +54,7 @@ export default function CommentsPanel({ postId, comments }: CommentsPanelProps) 
         onSubmit={handleSubmit((values) =>
           addComment.mutate({ body: { post_id: postId, text: values.text } }),
         )}
-        className="border-t border-gray-600 px-4 py-6"
+        className="border-t border-white/10 px-4 py-6"
       >
         <Input
           {...register("text")}

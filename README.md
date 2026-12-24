@@ -143,4 +143,4 @@ cd ../frontend && npm run generate-api && npm run build
 
 ## Roadmap
 
-Pagination with infinite scroll, likes, a following-only feed, real notifications, caching and live updates over WebSockets. See [docs/working/roadmap.md](docs/working/roadmap.md).
+Likes, a following-only feed, onboarding, account settings and deletion, real notifications, pagination, WebSockets and more. See the prioritised [feature guide](docs/product/feature-guide.md) and the technical [roadmap](docs/working/roadmap.md).

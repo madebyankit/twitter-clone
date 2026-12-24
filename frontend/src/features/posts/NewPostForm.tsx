@@ -50,7 +50,7 @@ export default function NewPostForm() {
     (publish.isError ? getErrorMessage(publish.error) : undefined);
 
   return (
-    <form onSubmit={submit} className="flex gap-3 border-b border-gray-600 p-4">
+    <form onSubmit={submit} className="flex gap-3 border-b border-white/10 p-4">
       <Avatar name={profile?.name ?? username} src={profile?.profile_img_url} />
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <textarea
@@ -64,10 +64,10 @@ export default function NewPostForm() {
           onKeyDown={(event) => {
             if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) submit();
           }}
-          className="w-full resize-none bg-transparent pt-2 text-lg text-white placeholder:text-gray-500 focus:outline-none"
+          className="w-full resize-none bg-transparent pt-2 text-lg text-white placeholder:text-zinc-500 focus:outline-none"
         />
-        <div className="flex items-center justify-between gap-3 border-t border-gray-800 pt-3">
-          <label className="flex min-w-0 cursor-pointer items-center gap-2 rounded-full px-2 py-1 text-sm text-indigo-300 hover:bg-indigo-500/10 focus-within:outline-2 focus-within:outline-indigo-500">
+        <div className="flex items-center justify-between gap-3 border-t border-white/5 pt-3">
+          <label className="flex min-w-0 cursor-pointer items-center gap-2 rounded-full px-2 py-1 text-sm text-brand-300 hover:bg-brand-500/10 focus-within:outline-2 focus-within:outline-brand-500">
             <ImageIcon />
             <span className="truncate">{fileName ?? "Add image"}</span>
             <input
@@ -82,7 +82,7 @@ export default function NewPostForm() {
               aria-hidden="true"
               className={cn(
                 "text-sm tabular-nums",
-                remaining < 0 ? "text-red-400" : remaining <= 20 ? "text-amber-400" : "text-gray-500",
+                remaining < 0 ? "text-red-400" : remaining <= 20 ? "text-amber-400" : "text-zinc-500",
               )}
             >
               {remaining}

@@ -1,6 +1,6 @@
 # Roadmap
 
-What comes after the structure refactor, roughly in order. Everything must keep running locally with `docker compose up`.
+Technical plans for the larger items. The full prioritised feature list (onboarding, settings, account deletion, safety and more) is in [`docs/product/feature-guide.md`](../product/feature-guide.md). Everything must keep running locally with `docker compose up`.
 
 ## Basic Twitter features still missing
 

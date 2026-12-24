@@ -13,15 +13,15 @@ router = APIRouter(prefix="/user", tags=["users"])
 
 
 @router.get("", response_model=list[UserPreview], summary="User previews: all users, or only the given ids")
-def get_users(_: CurrentUser, db: DbSession, ids: Annotated[list[int] | None, Query()] = None) -> list[UserPreview]:
-    return service.list_previews(db, ids)
+def get_users(user: CurrentUser, db: DbSession, ids: Annotated[list[int] | None, Query()] = None) -> list[UserPreview]:
+    return service.list_previews(db, user.id, ids)
 
 
 @router.get("/search", response_model=list[UserPreview], summary="Search users by name or username")
 def search_users(
-    _: CurrentUser, db: DbSession, q: Annotated[str, Query(min_length=1, max_length=100)]
+    user: CurrentUser, db: DbSession, q: Annotated[str, Query(min_length=1, max_length=100)]
 ) -> list[UserPreview]:
-    return service.search(db, q)
+    return service.search(db, user.id, q)
 
 
 @router.get("/profile", response_model=UserProfile, summary="Profile by username")

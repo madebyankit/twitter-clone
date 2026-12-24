@@ -27,7 +27,7 @@ export default function Avatar({ name, src, className = "size-10" }: AvatarProps
   return (
     <span
       aria-hidden="true"
-      className={cn(shape, "flex items-center justify-center bg-gray-700 text-xs font-semibold text-gray-200")}
+      className={cn(shape, "flex items-center justify-center bg-zinc-700 text-xs font-semibold text-zinc-200")}
     >
       {initials(name)}
     </span>

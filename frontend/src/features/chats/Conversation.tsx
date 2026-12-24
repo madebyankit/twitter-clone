@@ -61,7 +61,7 @@ export default function Conversation({ chat, currentUserId }: ConversationProps)
 
   return (
     <section aria-label={`Conversation with ${other.name}`} className="flex h-full w-xl flex-col">
-      <header className="flex h-14 shrink-0 items-center gap-3 border-b border-gray-600 px-4">
+      <header className="flex h-14 shrink-0 items-center gap-3 border-b border-white/10 px-4">
         <Avatar name={other.name} src={other.profile_img_url} className="size-8" />
         <h2 className="truncate text-lg font-bold">{other.name}</h2>
       </header>
@@ -90,7 +90,7 @@ export default function Conversation({ chat, currentUserId }: ConversationProps)
         onSubmit={handleSubmit((values) =>
           send.mutate({ path: { chat_id: chat.id }, body: { text: values.text } }),
         )}
-        className="border-t border-gray-600 px-4 py-6"
+        className="border-t border-white/10 px-4 py-6"
       >
         <Input
           {...register("text")}

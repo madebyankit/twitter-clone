@@ -20,7 +20,9 @@ const NAV_ITEMS = [
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   cn(
     "transition-colors",
-    isActive ? "bg-white/15 text-white" : "text-gray-400 hover:bg-white/10 hover:text-white",
+    isActive
+      ? "bg-white/[0.08] font-semibold text-white"
+      : "text-zinc-400 hover:bg-white/[0.05] hover:text-zinc-100",
   );
 
 export default function SidebarNavigation() {
@@ -29,7 +31,7 @@ export default function SidebarNavigation() {
 
   return (
     <>
-      <aside className="h-screen w-64 shrink-0 border-r border-gray-600 p-2">
+      <aside className="h-screen w-64 shrink-0 p-2">
         <nav aria-label="Main" className="flex h-full flex-col justify-between px-2">
           <div className="flex flex-col gap-6">
             <NavLink to="/" aria-label="Home" className="flex h-14 items-center px-3">
@@ -53,7 +55,7 @@ export default function SidebarNavigation() {
             </ul>
           </div>
 
-          <div className="border-t border-gray-600 pb-4 pt-2">
+          <div className="border-t border-white/10 pb-4 pt-2">
             <NavLink
               to={`/profile/${username}`}
               className={(state) => cn("flex items-center gap-3 rounded-full p-3", linkClass(state))}
@@ -61,13 +63,13 @@ export default function SidebarNavigation() {
               <Avatar name={profile?.name ?? username} src={profile?.profile_img_url} />
               <span className="min-w-0">
                 <span className="block truncate text-sm font-semibold text-white">{profile?.name ?? username}</span>
-                <span className="block truncate text-xs text-gray-400">@{username}</span>
+                <span className="block truncate text-xs text-zinc-400">@{username}</span>
               </span>
             </NavLink>
             <button
               type="button"
               onClick={() => setIsLogoutOpen(true)}
-              className="mt-1 block w-full rounded-full px-4 py-2 text-left text-sm text-gray-400 transition-colors hover:bg-white/10 hover:text-white"
+              className="mt-1 block w-full rounded-full px-4 py-2 text-left text-sm text-zinc-400 transition-colors hover:bg-white/10 hover:text-white"
             >
               Logout
             </button>

@@ -47,7 +47,7 @@ export default function LogoutModal({ isOpen, onClose }: LogoutModalProps) {
     >
       <div className="w-96 p-6">
         <h2 id="logout-title" className="mb-2 text-xl font-bold">Log out?</h2>
-        <p className="mb-6 text-gray-500">Are you sure you want to log out?</p>
+        <p className="mb-6 text-zinc-500">Are you sure you want to log out?</p>
         <div className="flex justify-end gap-3">
           <Button variant="outline" onClick={onClose}>
             Cancel

@@ -28,7 +28,7 @@ export default function Messages() {
 
   return (
     <div className="flex h-full flex-row">
-      <section aria-label="Chats" className="flex h-full w-xl flex-col border-r border-gray-600">
+      <section aria-label="Chats" className="flex h-full w-xl flex-col border-r border-white/10">
         <PageHeader title="Messages" />
         <SearchBar
           label="Search chats"

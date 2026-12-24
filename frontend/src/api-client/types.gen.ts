@@ -318,6 +318,10 @@ export type UserPreview = {
      */
     username: string;
     /**
+     * Bio
+     */
+    bio?: string | null;
+    /**
      * Profile Img Url
      */
     profile_img_url?: string | null;
@@ -325,6 +329,10 @@ export type UserPreview = {
      * Follower Count
      */
     follower_count: number;
+    /**
+     * Is Following
+     */
+    is_following: boolean;
 };
 
 /**

@@ -9,8 +9,8 @@ export default function ProfileTabs({ username }: { username: string }) {
     { to: `/profile/${username}/following`, label: "Following", end: false },
   ];
   return (
-    <nav aria-label="Profile sections">
-      <ul className="flex list-none flex-row border-b border-gray-600">
+    <nav aria-label="Profile sections" className="border-b border-white/10">
+      <ul className="flex">
         {tabs.map((tab) => (
           <li key={tab.to} className="flex flex-1">
             <NavLink
@@ -18,14 +18,19 @@ export default function ProfileTabs({ username }: { username: string }) {
               end={tab.end}
               className={({ isActive }) =>
                 cn(
-                  "flex-1 py-3 text-center text-sm transition-colors",
-                  isActive
-                    ? "bg-white/15 text-white"
-                    : "text-gray-400 hover:bg-white/10 hover:text-white",
+                  "flex flex-1 justify-center py-3.5 text-[15px] transition-colors hover:bg-white/[0.03]",
+                  isActive ? "font-semibold text-zinc-100" : "text-zinc-500",
                 )
               }
             >
-              {tab.label}
+              {({ isActive }) => (
+                <span className="relative">
+                  {tab.label}
+                  {isActive && (
+                    <span aria-hidden="true" className="absolute -bottom-3.5 left-0 right-0 h-1 rounded-full bg-brand-500" />
+                  )}
+                </span>
+              )}
             </NavLink>
           </li>
         ))}

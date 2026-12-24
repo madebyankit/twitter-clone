@@ -1208,6 +1208,17 @@
             "type": "string",
             "title": "Username"
           },
+          "bio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bio"
+          },
           "profile_img_url": {
             "anyOf": [
               {
@@ -1222,6 +1233,10 @@
           "follower_count": {
             "type": "integer",
             "title": "Follower Count"
+          },
+          "is_following": {
+            "type": "boolean",
+            "title": "Is Following"
           }
         },
         "type": "object",
@@ -1229,7 +1244,8 @@
           "id",
           "name",
           "username",
-          "follower_count"
+          "follower_count",
+          "is_following"
         ],
         "title": "UserPreview"
       },

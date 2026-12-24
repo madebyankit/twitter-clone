@@ -92,4 +92,5 @@ Work on a branch, one area per commit. The PR description covers: what changed (
 - `README.md`: what the app does and how to run it locally.
 - `docs/architecture/overview.md`: how the parts talk to each other.
 - `docs/guides/adding-a-feature.md`: endpoint → service → migration → client → UI, step by step.
-- `docs/working/roadmap.md`: next features (pagination, caching, WebSockets, likes, notifications).
+- `docs/product/feature-guide.md`: prioritised backlog (likes, onboarding, settings, account deletion, notifications, safety, real time).
+- `docs/working/roadmap.md`: technical plans for pagination, caching and WebSockets.
