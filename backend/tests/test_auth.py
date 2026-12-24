@@ -1,0 +1,52 @@
+import pytest
+
+
+def test_register_then_login_returns_bearer_token(client):
+    payload = {"name": "Ann", "username": "ann", "email": "ann@example.com", "password": "password123"}
+    assert client.post("/auth/new", json=payload).status_code == 201
+
+    response = client.post("/auth/token", data={"username": "ann", "password": "password123"})
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["token_type"] == "bearer"
+    assert body["access_token"].count(".") == 2
+
+
+def test_register_rejects_duplicate_username(client, register):
+    register("ann")
+    payload = {"name": "Other", "username": "ann", "email": "other@example.com", "password": "password123"}
+
+    assert client.post("/auth/new", json=payload).status_code == 409
+
+
+def test_register_rejects_duplicate_email(client, register):
+    register("ann")
+    payload = {"name": "Other", "username": "other", "email": "ann@example.com", "password": "password123"}
+
+    assert client.post("/auth/new", json=payload).status_code == 409
+
+
+def test_register_rejects_password_shorter_than_8(client):
+    payload = {"name": "Ann", "username": "ann", "email": "ann@example.com", "password": "short12"}
+
+    assert client.post("/auth/new", json=payload).status_code == 422
+
+
+def test_login_with_wrong_password_is_401(client, register):
+    register("ann")
+
+    response = client.post("/auth/token", data={"username": "ann", "password": "wrong-password"})
+
+    assert response.status_code == 401
+
+
+def test_login_with_unknown_user_is_401(client):
+    response = client.post("/auth/token", data={"username": "nobody", "password": "password123"})
+
+    assert response.status_code == 401
+
+
+@pytest.mark.parametrize("headers", [{}, {"Authorization": "Bearer not-a-jwt"}])
+def test_protected_route_without_valid_token_is_401(client, headers):
+    assert client.get("/chats", headers=headers).status_code == 401
