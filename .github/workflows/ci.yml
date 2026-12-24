@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: twitter
+          POSTGRES_PASSWORD: twitter
+          POSTGRES_DB: twitter
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U twitter" --health-interval 2s --health-timeout 3s --health-retries 15
+    env:
+      DATABASE_URL: postgresql+psycopg://twitter:twitter@localhost:5432/twitter
+      SECRET_KEY: ci-only-secret-key-that-is-at-least-32-bytes
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - name: Migrate
+        run: uv run alembic upgrade head
+      - name: Models match migrations
+        run: uv run alembic check
+      - name: Ruff
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: Import layers
+        run: uvx --from import-linter lint-imports
+      - name: Tests (testcontainers starts its own Postgres)
+        run: uv run pytest
+      - name: OpenAPI spec is up to date
+        run: uv run python -m scripts.export_openapi && git diff --exit-code ../frontend/openapi.json
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Generated API client is up to date
+        run: npm run generate-api && git diff --exit-code src/api-client
+      - run: npm run lint -- --max-warnings=0
+      - run: npm run build
+      - run: npm test
