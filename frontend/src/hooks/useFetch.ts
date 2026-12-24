@@ -40,6 +40,7 @@ export function useFetch<T>(
       });
 
     return () => {
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: invalidates the in-flight request
       callId.current++;
       // Ignore stale responses from older requests;
       // only the latest request may update state.

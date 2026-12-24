@@ -120,3 +120,4 @@ nosetests.xml
 
 # Locally stored image uploads
 backend/uploads/
+.playwright-mcp/

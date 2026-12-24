@@ -1,9 +1,7 @@
-from click import pass_context
+from pwdlib import PasswordHash
 
 from app.database import Base, SessionLocal, engine
-from app.models import User, Chat, Comment, Follow, Like, Message, Post
-
-from pwdlib import PasswordHash
+from app.models import Chat, Comment, Follow, Like, Message, Post, User
 
 password_context = PasswordHash.recommended()
 
@@ -248,9 +246,7 @@ def seed_comments(db, users, posts):
             user_id=users[1].id,
             text="Congratulations! The portfolio looks amazing.",
         ),
-        Comment(
-            post_id=posts[0].id, user_id=users[2].id, text="Love the visual design."
-        ),
+        Comment(post_id=posts[0].id, user_id=users[2].id, text="Love the visual design."),
         Comment(
             post_id=posts[2].id,
             user_id=users[0].id,
@@ -262,12 +258,8 @@ def seed_comments(db, users, posts):
             user_id=users[5].id,
             text="Nothing feels better than fixing migrations.",
         ),
-        Comment(
-            post_id=posts[5].id, user_id=users[1].id, text="Completely agree with this."
-        ),
-        Comment(
-            post_id=posts[8].id, user_id=users[3].id, text="Congrats on finishing it!"
-        ),
+        Comment(post_id=posts[5].id, user_id=users[1].id, text="Completely agree with this."),
+        Comment(post_id=posts[8].id, user_id=users[3].id, text="Congrats on finishing it!"),
         Comment(
             post_id=posts[10].id,
             user_id=users[4].id,
@@ -299,9 +291,7 @@ def seed_comments(db, users, posts):
             user_id=users[1].id,
             text="Authentication is always the hardest part.",
         ),
-        Comment(
-            post_id=posts[19].id, user_id=users[4].id, text="The best combination."
-        ),
+        Comment(post_id=posts[19].id, user_id=users[4].id, text="The best combination."),
     ]
 
     db.add_all(comments)
@@ -425,11 +415,11 @@ def main() -> None:
     try:
         users = seed_users(db)
         posts = seed_posts(db, users)
-        follows = seed_follows(db, users)
-        likes = seed_likes(db, users, posts)
-        comments = seed_comments(db, users, posts)
+        seed_follows(db, users)
+        seed_likes(db, users, posts)
+        seed_comments(db, users, posts)
         chats = seed_chats(db, users)
-        messages = seed_messages(db, users, chats)
+        seed_messages(db, users, chats)
         db.commit()
         print("Data commited to database successfully.")
     finally:

@@ -1,17 +1,15 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-import cloudinary
-
-from app.database import Base, engine
+from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
-
+from app.database import Base, engine
 from app.routes import (
+    auth_router,
+    chats_router,
+    follow_router,
     posts_router,
     users_router,
-    chats_router,
-    auth_router,
-    follow_router,
 )
 
 Base.metadata.create_all(bind=engine)
@@ -30,12 +28,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-cloudinary.config(
-    cloud_name=settings.cloud_name,
-    api_key=settings.cloudinary_key,
-    api_secret=settings.cloudinary_api_secret,
-    secure=True,
-)
+# Locally stored uploads (used when Cloudinary is not configured).
+settings.upload_dir.mkdir(parents=True, exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=settings.upload_dir), name="uploads")
 
 
 @app.get("/health", tags=["meta"])

@@ -1,12 +1,15 @@
-from typing import Annotated
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session, aliased
-from sqlalchemy import or_, select, func
 from collections import defaultdict
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import func, or_, select
+from sqlalchemy.orm import Session, aliased
 
 from app.database import get_db
-from app.models import Chat, User, Message
-from app.schemas.chat import Chat as ChatSchema, Message as MessageSchema, CreateMessage
+from app.models import Chat, Message, User
+from app.schemas.chat import Chat as ChatSchema
+from app.schemas.chat import CreateMessage
+from app.schemas.chat import Message as MessageSchema
 from app.schemas.user import User as UserSchema
 
 from .auth import get_current_user
@@ -23,13 +26,13 @@ async def get_chats(cur_user: user_dependency, db: db_dependency) -> list[ChatSc
         raise HTTPException(status_code=401, detail="Authentication Failed")
     response = []
     # get all chat and user data
-    User1 = aliased(User)
-    User2 = aliased(User)
+    user_1_alias = aliased(User)
+    user_2_alias = aliased(User)
     chats_data = db.execute(
-        select(Chat, User1, User2)
-        .join(User1, User1.id == Chat.user_1)
-        .join(User2, User2.id == Chat.user_2)
-        .where(or_(User1.id == cur_user.id, User2.id == cur_user.id))
+        select(Chat, user_1_alias, user_2_alias)
+        .join(user_1_alias, user_1_alias.id == Chat.user_1)
+        .join(user_2_alias, user_2_alias.id == Chat.user_2)
+        .where(or_(user_1_alias.id == cur_user.id, user_2_alias.id == cur_user.id))
     ).all()
 
     # get all chat ids from chat data
@@ -38,17 +41,14 @@ async def get_chats(cur_user: user_dependency, db: db_dependency) -> list[ChatSc
     # get unread count in a dict (chat id, unread count)
     unread_count_by_chat = dict(
         db.execute(
-            select(Chat.id, func.count(Message.id))
-            .join(Chat, Chat.id == Message.chat_id)
-            .where(Message.is_read == 0, Message.chat_id.in_(chat_ids))
+            select(Message.chat_id, func.count(Message.id))
+            .where(Message.is_read.is_(False), Message.chat_id.in_(chat_ids))
             .group_by(Message.chat_id)
         ).all()
     )
 
     # get all messages for all chats
-    all_messages = db.scalars(
-        select(Message).where(Message.chat_id.in_(chat_ids))
-    ).all()
+    all_messages = db.scalars(select(Message).where(Message.chat_id.in_(chat_ids))).all()
     # filter through and build message object (chat_id, message[])
     messages_by_chat: dict[int, list] = defaultdict(list)
     for message in all_messages:

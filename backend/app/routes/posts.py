@@ -1,23 +1,20 @@
-# import logging
-# logger=logging.getLogger("uvicorn.error")
-
-from cloudinary.uploader import upload
-from typing import Annotated
-from fastapi import APIRouter, Depends, Form, HTTPException, status
-from fastapi.concurrency import run_in_threadpool
-
-from sqlalchemy.orm import Session
-from sqlalchemy import select, func
 from collections import defaultdict
+from typing import Annotated
 
+from fastapi import APIRouter, Depends, Form, HTTPException, status
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.clients.storage import get_image_storage
+from app.clients.storage.base import ImageStorageError
 from app.database import get_db
 from app.models import Comment, Like, Post, User
+from app.schemas.post import Comment as CommentSchema
 from app.schemas.post import (
+    CreateComment,
     CreatePost,
     ListPostReqBody,
     PostRead,
-    CreateComment,
-    Comment as CommentSchema,
 )
 from app.schemas.user import User as UserSchema
 from app.services.post import validate_image
@@ -31,9 +28,7 @@ user_dependency = Annotated[UserSchema, Depends(get_current_user)]
 
 
 @router.post("/ids", response_model=list[PostRead])
-async def get_posts(
-    cur_user: user_dependency, db: db_dependency, req: ListPostReqBody
-) -> list[PostRead]:
+async def get_posts(cur_user: user_dependency, db: db_dependency, req: ListPostReqBody) -> list[PostRead]:
     if cur_user is None:
         raise HTTPException(status_code=401, detail="Authentication Failed")
     req_ids = req.ids
@@ -41,9 +36,7 @@ async def get_posts(
     if req_ids is None:
         # get all posts
         posts_data = db.execute(
-            select(Post, User)
-            .join(User, User.id == Post.user_id)
-            .order_by(Post.created_at.desc())
+            select(Post, User).join(User, User.id == Post.user_id).order_by(Post.created_at.desc())
         ).all()
     else:
         # get posts only where ids match
@@ -60,17 +53,13 @@ async def get_posts(
     # get a dict like (post id, like count)
     like_count_by_post = dict(
         db.execute(
-            select(Like.post_id, func.count(Like.post_id))
-            .where(Like.post_id.in_(post_ids))
-            .group_by(Like.post_id)
+            select(Like.post_id, func.count(Like.post_id)).where(Like.post_id.in_(post_ids)).group_by(Like.post_id)
         ).all()
     )
 
     # get all comments for all post_ids with pair of (comment, user)
     all_comments = db.execute(
-        select(Comment, User)
-        .where(Comment.post_id.in_(post_ids))
-        .join(User, User.id == Comment.user_id)
+        select(Comment, User).where(Comment.post_id.in_(post_ids)).join(User, User.id == Comment.user_id)
     ).all()
     # filter through and prepare comment object similarly (post_id, comments[])
     comments_by_post: dict[int, list] = defaultdict(list)
@@ -121,18 +110,15 @@ async def create_post(
         raise HTTPException(status_code=401, detail="Authentication Failed")
 
     if post_data.image is not None:
-        await validate_image(post_data.image)
+        extension = await validate_image(post_data.image)
         try:
-            file_bytes = await post_data.image.read()
-            url = await run_in_threadpool(upload, file_bytes)
-        except Exception:
+            url = await get_image_storage().save(await post_data.image.read(), extension)
+        except ImageStorageError as exc:
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 detail="Failed to upload image.",
-            )
-        post = Post(
-            user_id=cur_user.id, tweet=post_data.tweet, post_img_url=url["secure_url"]
-        )
+            ) from exc
+        post = Post(user_id=cur_user.id, tweet=post_data.tweet, post_img_url=url)
     else:
         post = Post(user_id=cur_user.id, tweet=post_data.tweet, post_img_url=None)
 
@@ -158,9 +144,7 @@ async def create_post(
 
 
 @router.post("/comments", response_model=CommentSchema)
-async def create_comment(
-    cur_user: user_dependency, db: db_dependency, req: CreateComment
-) -> CommentSchema:
+async def create_comment(cur_user: user_dependency, db: db_dependency, req: CreateComment) -> CommentSchema:
     if cur_user is None:
         raise HTTPException(status_code=401, detail="Authentication Failed")
 

@@ -1,17 +1,17 @@
 from typing import Annotated
-from fastapi import APIRouter, Depends, Query, HTTPException, Request
-from pydantic import BaseModel
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
-from sqlalchemy import select, func
 
 from app.database import get_db
+from app.models import Follow, Post, User
 from app.schemas.user import (
+    ListUserReqBody,
     UserPreview,
     UserProfile,
-    ListUserReqBody,
-    User as UserSchema,
 )
-from app.models import User, Follow, Post
+from app.schemas.user import User as UserSchema
 
 from .auth import get_current_user
 
@@ -22,9 +22,7 @@ user_dependency = Annotated[UserSchema, Depends(get_current_user)]
 
 
 @router.post("/ids", response_model=list[UserPreview])
-async def get_users_by_ids(
-    cur_user: user_dependency, db: db_dependency, req: ListUserReqBody
-) -> list[UserPreview]:
+async def get_users_by_ids(cur_user: user_dependency, db: db_dependency, req: ListUserReqBody) -> list[UserPreview]:
     if cur_user is None:
         raise HTTPException(status_code=401, detail="Authentication Failed")
     req_ids = req.ids
@@ -42,8 +40,7 @@ async def get_users_by_ids(
     # get a dict of (user id, follow count)
     follow_count_by_user = dict(
         db.execute(
-            select(User.id, func.count(Follow.id))
-            .join(User, User.id == Follow.following_id)
+            select(Follow.following_id, func.count(Follow.id))
             .where(Follow.following_id.in_(user_ids))
             .group_by(Follow.following_id)
         ).all()
@@ -80,8 +77,7 @@ async def get_user(
     # get a dict of (user id, follow count)
     follow_count_by_user = dict(
         db.execute(
-            select(User.id, func.count(Follow.id))
-            .join(User, User.id == Follow.following_id)
+            select(Follow.following_id, func.count(Follow.id))
             .where(Follow.following_id.in_(user_ids))
             .group_by(Follow.following_id)
         ).all()
@@ -113,12 +109,8 @@ async def get_user_profile(
         raise HTTPException(status_code=404, detail="User not found")
 
     posts = db.scalars(select(Post.id).where(Post.user_id == user_data.id)).all()
-    followers = db.scalars(
-        select(Follow.follower_id).where(Follow.following_id == user_data.id)
-    ).all()
-    following = db.scalars(
-        select(Follow.following_id).where(Follow.follower_id == user_data.id)
-    ).all()
+    followers = db.scalars(select(Follow.follower_id).where(Follow.following_id == user_data.id)).all()
+    following = db.scalars(select(Follow.following_id).where(Follow.follower_id == user_data.id)).all()
     response = {
         "base_data": {
             "id": user_data.id,

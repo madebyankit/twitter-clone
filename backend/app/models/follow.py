@@ -5,7 +5,6 @@ from app.database import Base
 
 
 class Follow(Base):
-
     __tablename__ = "follows"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
