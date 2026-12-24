@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.clients.storage import get_image_storage
 from app.clients.storage.base import ImageStorageError
-from app.database import get_db
+from app.core.db import get_db
 from app.models import Comment, Like, Post, User
 from app.schemas.post import Comment as CommentSchema
 from app.schemas.post import (

@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, aliased
 
-from app.database import get_db
+from app.core.db import get_db
 from app.models import Chat, Message, User
 from app.schemas.chat import Chat as ChatSchema
 from app.schemas.chat import CreateMessage

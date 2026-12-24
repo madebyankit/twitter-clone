@@ -1,4 +1,1 @@
-"""
-Marks `app/` as a Python package so imports like `from app.main import app`
-and `from app.models import Project` work. Intentionally empty.
-"""
+"""Twitter clone backend. The ASGI app lives in app.web (`uvicorn app.web:app`)."""

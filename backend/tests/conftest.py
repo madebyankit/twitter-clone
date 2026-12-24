@@ -6,14 +6,18 @@ so they keep working while the code behind the routes is restructured.
 
 import os
 from collections.abc import Callable, Iterator
+from pathlib import Path
 
 import pytest
+from alembic import command
+from alembic.config import Config
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine, text
-from testcontainers.postgres import PostgresContainer
+from testcontainers.community.postgres import PostgresContainer
 
 POSTGRES_IMAGE = "postgres:17-alpine"
 TABLES = "messages, chats, comments, likes, follows, posts, users"
+BACKEND_DIR = Path(__file__).resolve().parents[1]
 
 
 @pytest.fixture(scope="session")
@@ -35,8 +39,12 @@ def database_url(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
 
 @pytest.fixture(scope="session")
 def app(database_url: str):
-    from app.main import app
+    from app.web import app
 
+    # Build the schema with the real migrations, so the tests also prove they work.
+    alembic_config = Config(str(BACKEND_DIR / "alembic.ini"))
+    alembic_config.attributes["configure_logger"] = False
+    command.upgrade(alembic_config, "head")
     return app
 
 

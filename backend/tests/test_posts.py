@@ -116,6 +116,6 @@ def test_comment_on_missing_post_is_404(client, register):
 
 def test_uploads_dir_is_not_the_repo_folder(app):
     # Guard: tests must write uploads to a temp dir, never backend/uploads.
-    from app.config import settings
+    from app.core.config import settings
 
     assert Path(settings.upload_dir).resolve() != (Path(__file__).parents[1] / "uploads").resolve()

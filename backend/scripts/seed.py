@@ -1,14 +1,20 @@
-from pwdlib import PasswordHash
+"""Demo data for local development.
 
-from app.database import Base, SessionLocal, engine
+    python -m scripts.seed           # seed only if the database has no users yet
+    python -m scripts.seed --reset   # wipe all rows, then seed
+
+Every demo user's password is their first name twice, e.g. alex_codes / alexalex.
+"""
+
+import argparse
+
+from sqlalchemy import func, select, text
+
+from app.core.db import SessionLocal
+from app.core.security import hash_password
 from app.models import Chat, Comment, Follow, Like, Message, Post, User
 
-password_context = PasswordHash.recommended()
-
-
-def reset_schema() -> None:
-    Base.metadata.drop_all(bind=engine)
-    Base.metadata.create_all(bind=engine)
+TABLES = "messages, chats, comments, likes, follows, posts, users"
 
 
 def seed_users(db):
@@ -16,80 +22,80 @@ def seed_users(db):
         User(
             name="Alex Dev",
             username="alex_codes",
-            email="alexdev@gmail.com",
-            password_hash=password_context.hash("alexalex"),
+            email="alexdev@example.com",
+            password_hash=hash_password("alexalex"),
             profile_img_url="https://randomuser.me/api/portraits/men/32.jpg",
             bio="Frontend developer and coffee addict.",
         ),
         User(
             name="Sarah Kim",
             username="sarahkim",
-            email="sarah@gmail.com",
-            password_hash=password_context.hash("sarahsarah"),
+            email="sarah@example.com",
+            password_hash=hash_password("sarahsarah"),
             profile_img_url="https://randomuser.me/api/portraits/women/44.jpg",
             bio="Product designer building design systems.",
         ),
         User(
             name="Mike Ross",
             username="mikeross",
-            email="mike@gmail.com",
-            password_hash=password_context.hash("mikemike"),
+            email="mike@example.com",
+            password_hash=hash_password("mikemike"),
             profile_img_url="https://randomuser.me/api/portraits/men/41.jpg",
             bio="Backend engineer and API enthusiast.",
         ),
         User(
             name="Emma Stone",
             username="emma_stone",
-            email="emma@gmail.com",
-            password_hash=password_context.hash("emmaemma"),
+            email="emma@example.com",
+            password_hash=hash_password("emmaemma"),
             profile_img_url="https://randomuser.me/api/portraits/women/12.jpg",
             bio="Traveller and photographer.",
         ),
         User(
             name="John Carter",
             username="johncarter",
-            email="john@gmail.com",
-            password_hash=password_context.hash("johnjohn"),
+            email="john@example.com",
+            password_hash=hash_password("johnjohn"),
             profile_img_url="https://randomuser.me/api/portraits/men/15.jpg",
             bio="Building scalable backend systems.",
         ),
         User(
             name="Priya Singh",
             username="priyasingh",
-            email="priya@gmail.com",
-            password_hash=password_context.hash("priyapriya"),
+            email="priya@example.com",
+            password_hash=hash_password("priyapriya"),
             profile_img_url="https://randomuser.me/api/portraits/women/18.jpg",
             bio="UI/UX Designer who loves clean interfaces.",
         ),
         User(
             name="David Lee",
             username="davidlee",
-            email="david@gmail.com",
-            password_hash=password_context.hash("daviddavid"),
+            email="david@example.com",
+            password_hash=hash_password("daviddavid"),
             profile_img_url="https://randomuser.me/api/portraits/men/61.jpg",
             bio="Startup founder and builder.",
         ),
         User(
             name="Sophia Hall",
             username="sophiahall",
-            email="sophia@gmail.com",
-            password_hash=password_context.hash("sophiasophia"),
+            email="sophia@example.com",
+            password_hash=hash_password("sophiasophia"),
             profile_img_url="https://randomuser.me/api/portraits/women/60.jpg",
             bio="Content creator sharing tech tips.",
         ),
         User(
             name="Ryan Clark",
             username="ryanclark",
-            email="ryan@gmail.com",
-            password_hash=password_context.hash("ryanryan"),
+            email="ryan@example.com",
+            password_hash=hash_password("ryanryan"),
             profile_img_url="https://randomuser.me/api/portraits/men/72.jpg",
             bio="Learning FastAPI one project at a time.",
         ),
         User(
             name="Olivia White",
             username="oliviawhite",
-            email="olivia@gmail.com",
-            password_hash=password_context.hash("oliviaolivia"),
+            email="olivia@example.com",
+            password_hash=hash_password("oliviaolivia"),
             profile_img_url="https://randomuser.me/api/portraits/women/77.jpg",
             bio="Tech enthusiast and blogger.",
         ),
@@ -410,9 +416,16 @@ def seed_messages(db, users, chats):
 
 
 def main() -> None:
-    reset_schema()
-    db = SessionLocal()
-    try:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--reset", action="store_true", help="delete all existing rows before seeding")
+    args = parser.parse_args()
+
+    with SessionLocal() as db:
+        if args.reset:
+            db.execute(text(f"TRUNCATE {TABLES} RESTART IDENTITY CASCADE"))
+        elif db.scalar(select(func.count(User.id))):
+            print("Database already has users, skipping seed (use --reset to wipe and reseed).")
+            return
         users = seed_users(db)
         posts = seed_posts(db, users)
         seed_follows(db, users)
@@ -421,9 +434,7 @@ def main() -> None:
         chats = seed_chats(db, users)
         seed_messages(db, users, chats)
         db.commit()
-        print("Data commited to database successfully.")
-    finally:
-        db.close()
+    print("Seeded demo data.")
 
 
 if __name__ == "__main__":

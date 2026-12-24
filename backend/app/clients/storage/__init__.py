@@ -3,7 +3,7 @@
 from functools import cache
 
 from app.clients.storage.base import ImageStorage
-from app.config import settings
+from app.core.config import settings
 
 
 @cache

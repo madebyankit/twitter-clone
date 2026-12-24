@@ -1,3 +1,5 @@
+"""All configuration, read from environment variables (and backend/.env). Add new settings here first."""
+
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -17,6 +19,9 @@ class Settings(BaseSettings):
     upload_dir: Path = Path("uploads")
     # Public origin of this API, used to build URLs for locally stored uploads.
     public_base_url: str = "http://localhost:8000"
+
+    # Console-friendly logs locally; set LOG_JSON=true for one JSON object per line.
+    log_json: bool = False
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
