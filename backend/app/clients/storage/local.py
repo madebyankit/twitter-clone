@@ -19,5 +19,5 @@ class LocalStorage(ImageStorage):
             self.directory.mkdir(parents=True, exist_ok=True)
             await run_in_threadpool((self.directory / filename).write_bytes, data)
         except OSError as exc:
-            raise ImageStorageError(str(exc)) from exc
+            raise ImageStorageError from exc
         return f"{self.public_url_prefix}/{filename}"

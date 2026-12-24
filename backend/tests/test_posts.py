@@ -114,6 +114,38 @@ def test_comment_on_missing_post_is_404(client, register):
     assert response.status_code == 404
 
 
+def test_post_rejects_empty_and_over_280_char_tweets(client, register):
+    ann = register("ann")
+
+    assert client.post("/posts", data={"tweet": ""}, headers=ann["headers"]).status_code == 422
+    assert client.post("/posts", data={"tweet": "x" * 281}, headers=ann["headers"]).status_code == 422
+
+
+def test_failed_image_upload_is_502_and_creates_no_post(app, client, register):
+    from app.clients.storage import ImageStorage, get_image_storage
+    from app.clients.storage.base import ImageStorageError
+
+    class BrokenStorage(ImageStorage):
+        async def save(self, data: bytes, extension: str) -> str:
+            raise ImageStorageError
+
+    ann = register("ann")
+    app.dependency_overrides[get_image_storage] = BrokenStorage
+    try:
+        response = client.post(
+            "/posts",
+            data={"tweet": "will fail"},
+            files={"image": ("pic.png", PNG_BYTES, "image/png")},
+            headers=ann["headers"],
+        )
+    finally:
+        app.dependency_overrides.clear()
+
+    assert response.status_code == 502
+    assert response.json()["code"] == "upload_failed"
+    assert list_posts(client, ann["headers"]) == []
+
+
 def test_uploads_dir_is_not_the_repo_folder(app):
     # Guard: tests must write uploads to a temp dir, never backend/uploads.
     from app.core.config import settings

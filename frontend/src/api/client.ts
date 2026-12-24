@@ -39,7 +39,10 @@ export async function apiFetch<T>(
     let detail = response.statusText;
     try {
       const body = await response.json();
-      if (body?.detail) {
+      // App errors send { code, message, details }; FastAPI validation errors send { detail }.
+      if (typeof body?.message === "string") {
+        detail = body.message;
+      } else if (typeof body?.detail === "string") {
         detail = body.detail;
       }
     } catch {

@@ -14,5 +14,5 @@ class CloudinaryStorage(ImageStorage):
         try:
             result = await run_in_threadpool(cloudinary.uploader.upload, data)
         except (cloudinary.exceptions.Error, OSError) as exc:
-            raise ImageStorageError(str(exc)) from exc
+            raise ImageStorageError from exc
         return result["secure_url"]

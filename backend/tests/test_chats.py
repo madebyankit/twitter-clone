@@ -1,6 +1,3 @@
-import pytest
-
-
 def send(client, user, chat_id, text):
     return client.post(f"/chats/{chat_id}/messages", json={"text": text}, headers=user["headers"])
 
@@ -68,7 +65,6 @@ def test_unread_count_counts_messages_from_the_other_person(client, register, cr
     assert chat["unread_count"] == 2
 
 
-@pytest.mark.xfail(strict=True, reason="bug: unread count includes messages I sent myself")
 def test_unread_count_excludes_my_own_messages(client, register, create_chat):
     ann, bob = register("ann"), register("bob")
     chat_id = create_chat(ann["id"], bob["id"])
@@ -77,3 +73,25 @@ def test_unread_count_excludes_my_own_messages(client, register, create_chat):
     [chat] = client.get("/chats", headers=ann["headers"]).json()
 
     assert chat["unread_count"] == 0
+
+
+def test_mark_read_clears_my_unread_count_only(client, register, create_chat):
+    ann, bob = register("ann"), register("bob")
+    chat_id = create_chat(ann["id"], bob["id"])
+    send(client, bob, chat_id, "from bob")
+    send(client, ann, chat_id, "from ann")
+
+    response = client.post(f"/chats/{chat_id}/read", headers=ann["headers"])
+
+    assert response.status_code == 204
+    [ann_chat] = client.get("/chats", headers=ann["headers"]).json()
+    [bob_chat] = client.get("/chats", headers=bob["headers"]).json()
+    assert ann_chat["unread_count"] == 0
+    assert bob_chat["unread_count"] == 1
+
+
+def test_mark_read_in_chat_i_am_not_in_is_403(client, register, create_chat):
+    ann, bob, cat = register("ann"), register("bob"), register("cat")
+    chat_id = create_chat(bob["id"], cat["id"])
+
+    assert client.post(f"/chats/{chat_id}/read", headers=ann["headers"]).status_code == 403

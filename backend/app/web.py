@@ -7,7 +7,11 @@ from fastapi.staticfiles import StaticFiles
 from app.core.config import settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import add_request_logging, configure_logging
-from app.routes import auth_router, chats_router, follow_router, posts_router, users_router
+from app.routers.auth.router import router as auth_router
+from app.routers.chats.router import router as chats_router
+from app.routers.follow.router import router as follow_router
+from app.routers.posts.router import router as posts_router
+from app.routers.users.router import router as users_router
 
 
 def create_app() -> FastAPI:

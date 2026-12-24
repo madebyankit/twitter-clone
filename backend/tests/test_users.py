@@ -28,6 +28,14 @@ def test_search_matches_name_case_insensitively(client, register):
     assert [u["username"] for u in response.json()] == ["ann"]
 
 
+def test_search_matches_username(client, register):
+    ann = register("ann_codes", name="Ann Lee")
+
+    response = client.get("/user/search", params={"q": "codes"}, headers=ann["headers"])
+
+    assert [u["username"] for u in response.json()] == ["ann_codes"]
+
+
 def test_search_treats_percent_literally(client, register):
     ann = register("ann", name="Ann Lee")
 
