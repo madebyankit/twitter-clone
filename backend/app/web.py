@@ -20,6 +20,8 @@ def create_app() -> FastAPI:
         title="Twitter Clone API",
         description="Backend powering the Twitter clone app.",
         version="0.1.0",
+        # Operation ids = route function names, so the generated frontend client gets names like `getPosts`.
+        generate_unique_id_function=lambda route: route.name,
     )
     app.add_middleware(
         CORSMiddleware,

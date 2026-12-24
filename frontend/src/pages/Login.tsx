@@ -1,50 +1,33 @@
-import Input from "@/components/ui/Input";
-import { NavLink, useNavigate } from "react-router-dom";
-import { useForm, type SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { LoginFormSchema, type LoginFormType } from "@/types/LoginForm";
-import { Login as authLogin } from "@/api/auth";
-import { decodeToken } from "@/lib/auth";
+import { useMutation } from "@tanstack/react-query";
+import { useForm } from "react-hook-form";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { loginMutation } from "@/api-client/@tanstack/react-query.gen";
+import Input from "@/components/ui/Input";
+import { LoginFormSchema, type LoginFormType } from "@/features/auth/schemas";
+import { getErrorMessage } from "@/lib/api";
+import { saveToken } from "@/lib/auth";
 
 export default function Login() {
   const navigate = useNavigate();
+  // ProtectedRoute sends people here with the page they wanted; go back there after login.
+  const from = (useLocation().state as { from?: { pathname: string } } | null)?.from?.pathname ?? "/";
+  const login = useMutation({
+    ...loginMutation(),
+    onSuccess: (token) => {
+      saveToken(token.access_token);
+      navigate(from, { replace: true });
+    },
+  });
 
   const {
     register,
     handleSubmit,
-    setError,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<LoginFormType>({
     resolver: zodResolver(LoginFormSchema),
-    defaultValues: {
-      username: "",
-      password: "",
-    },
+    defaultValues: { username: "", password: "" },
   });
-
-  const onSubmit: SubmitHandler<LoginFormType> = async (data) => {
-    const loginData = new URLSearchParams();
-    loginData.append("username", data.username);
-    loginData.append("password", data.password);
-
-    try {
-      const tokenRes = await authLogin(loginData);
-
-      const id = decodeToken(tokenRes.access_token)?.id;
-
-      localStorage.setItem("token", tokenRes.access_token);
-      localStorage.setItem("user", data.username);
-      localStorage.setItem("userId", String(id));
-
-      navigate("/");
-    } catch (error) {
-      console.log("Login Failed: ", error);
-      setError("root", {
-        type: "manual",
-        message: "Invalid username or password!",
-      });
-    }
-  };
 
   return (
     <>
@@ -61,7 +44,10 @@ export default function Login() {
         </div>
 
         <div className="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
-          <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
+          <form
+            className="space-y-6"
+            onSubmit={handleSubmit((values) => login.mutate({ body: values }))}
+          >
             <Input
               {...register("username")}
               label="Username"
@@ -73,18 +59,21 @@ export default function Login() {
               {...register("password")}
               label="Password"
               type="password"
+              autoComplete="current-password"
               error={errors.password?.message}
             />
-            {errors.root && (
-              <p className="text-xs text-red-600">{errors.root.message}</p>
+            {login.isError && (
+              <p role="alert" className="text-xs text-red-500">
+                {getErrorMessage(login.error)}
+              </p>
             )}
             <div>
               <button
                 type="submit"
-                disabled={isSubmitting}
+                disabled={login.isPending}
                 className="flex w-full justify-center rounded-md bg-indigo-500 px-3 py-1.5 text-sm/6 font-semibold text-white hover:bg-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
               >
-                {isSubmitting ? "Submitting..." : "Log In"}
+                {login.isPending ? "Logging in..." : "Log In"}
               </button>
             </div>
           </form>
@@ -92,7 +81,7 @@ export default function Login() {
           <p className="mt-10 text-center text-sm/6 text-gray-400">
             Not a member?{" "}
             <NavLink
-              to="/signin"
+              to="/signup"
               className="font-semibold text-indigo-400 hover:text-indigo-300"
             >
               Create an account

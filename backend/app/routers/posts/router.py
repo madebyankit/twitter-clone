@@ -2,12 +2,12 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, Form, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Query, UploadFile
 
 from app.clients.storage import ImageStorage, get_image_storage
 from app.core.db import DbSession
 from app.routers.deps import CurrentUser
-from app.routers.posts.schemas import CreateCommentRequest, PostIdsRequest
+from app.routers.posts.schemas import CreateCommentRequest
 from app.services.posts import service
 from app.services.posts.images import MAX_IMAGE_BYTES
 from app.services.posts.schemas import CommentRead, PostRead
@@ -15,9 +15,9 @@ from app.services.posts.schemas import CommentRead, PostRead
 router = APIRouter(prefix="/posts", tags=["posts"])
 
 
-@router.post("/ids", response_model=list[PostRead], summary="Posts by id, newest first (all posts when ids is null)")
-def get_posts(_: CurrentUser, db: DbSession, req: PostIdsRequest) -> list[PostRead]:
-    return service.list_posts(db, req.ids)
+@router.get("", response_model=list[PostRead], summary="Posts newest first: all, or only the given ids")
+def get_posts(_: CurrentUser, db: DbSession, ids: Annotated[list[int] | None, Query()] = None) -> list[PostRead]:
+    return service.list_posts(db, ids)
 
 
 @router.post("", response_model=PostRead, summary="Create a post, optionally with an image")

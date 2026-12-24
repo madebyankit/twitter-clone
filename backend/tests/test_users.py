@@ -3,18 +3,18 @@ def test_users_by_ids_include_follower_count(client, register):
     client.post("/follow", params={"uid": ann["id"]}, headers=bob["headers"])
     client.post("/follow", params={"uid": ann["id"]}, headers=cat["headers"])
 
-    response = client.post("/user/ids", json={"ids": [ann["id"], bob["id"]]}, headers=ann["headers"])
+    response = client.get("/user", params={"ids": [ann["id"], bob["id"]]}, headers=ann["headers"])
 
     assert response.status_code == 200
     counts = {u["username"]: u["follower_count"] for u in response.json()}
     assert counts == {"ann": 2, "bob": 0}
 
 
-def test_users_by_ids_null_returns_everyone(client, register):
+def test_users_without_ids_returns_everyone(client, register):
     ann = register("ann")
     register("bob")
 
-    response = client.post("/user/ids", json={"ids": None}, headers=ann["headers"])
+    response = client.get("/user", headers=ann["headers"])
 
     assert {u["username"] for u in response.json()} == {"ann", "bob"}
 

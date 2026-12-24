@@ -1,14 +1,25 @@
-import PostList from "@/components/layout/PostList";
-import { useFetch } from "@/hooks/useFetch";
-import { fetchPostsByIDs } from "@/api/post";
+import { useQuery } from "@tanstack/react-query";
+import { getPostsOptions } from "@/api-client/@tanstack/react-query.gen";
+import StatusMessage from "@/components/ui/StatusMessage";
+import { getErrorMessage } from "@/lib/api";
+import NewPostForm from "@/features/posts/NewPostForm";
+import PostList from "@/features/posts/PostList";
 
 export default function Home() {
-  const { data, loading, error } = useFetch(() => fetchPostsByIDs(null), []);
-  return (
-    <section>
-      {loading && <p className="p-4">Loading posts...</p>}
-      {error && <p className="p-4">Unable to load posts: {error.message}</p>}
-      {data && <PostList posts={data ?? []} newPost={true} />}
-    </section>
-  );
+  const posts = useQuery(getPostsOptions());
+
+  if (posts.isPending) {
+    return <StatusMessage tone="loading" message="Loading posts..." className="w-xl" />;
+  }
+  if (posts.isError) {
+    return (
+      <StatusMessage
+        tone="error"
+        message={`Unable to load posts: ${getErrorMessage(posts.error)}`}
+        onRetry={() => posts.refetch()}
+        className="w-xl"
+      />
+    );
+  }
+  return <PostList posts={posts.data} header={<NewPostForm />} />;
 }

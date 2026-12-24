@@ -10,7 +10,7 @@ def create_post(client, headers, tweet="hello world from tests", **kwargs):
 
 
 def list_posts(client, headers, ids=None):
-    response = client.post("/posts/ids", json={"ids": ids}, headers=headers)
+    response = client.get("/posts", params={"ids": ids} if ids is not None else None, headers=headers)
     assert response.status_code == 200, response.text
     return response.json()
 
@@ -45,13 +45,6 @@ def test_list_posts_by_ids_returns_only_those(client, register):
     posts = list_posts(client, ann["headers"], ids=[first["header"]["id"]])
 
     assert [p["content"]["tweet"] for p in posts] == ["first tweet"]
-
-
-def test_list_posts_with_empty_ids_returns_nothing(client, register):
-    ann = register("ann")
-    create_post(client, ann["headers"])
-
-    assert list_posts(client, ann["headers"], ids=[]) == []
 
 
 def test_post_with_png_is_stored_locally_and_served(client, register):

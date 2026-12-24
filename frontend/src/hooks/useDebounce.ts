@@ -1,38 +1,13 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 
-export function useDebounce(value: string) {
+/** The value, updated only after it has stopped changing for `delayMs`. */
+export function useDebounce<T>(value: T, delayMs = 400): T {
   const [debouncedValue, setDebouncedValue] = useState(value);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedValue(value);
-    }, 1000);
-
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [value]);
+    const timer = setTimeout(() => setDebouncedValue(value), delayMs);
+    return () => clearTimeout(timer);
+  }, [value, delayMs]);
 
   return debouncedValue;
 }
-
-//Another approach -- all to be done in page where we need this
-
-// import { useState } from 'react';
-// import useDebounce from 'react-debounced';
-// react-debounced is a npm package
-
-// export default function App() {
-//   const debounce = useDebounce(2000);
-//   const [searchVal, setSearchVal] = useState('');
-//   const [debounceVal, setDebounceVal] = useState('');
-
-//   const handleChange = (e) => {
-//     const inputValue = e.target.value;
-//     setSearchVal(inputValue);
-
-//     debounce(() => {
-//       console.log('Debounced:', inputValue);
-//       setDebounceVal(inputValue);
-//     });
-//   };

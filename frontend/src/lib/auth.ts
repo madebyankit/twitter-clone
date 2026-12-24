@@ -1,6 +1,25 @@
-/** Token storage and JWT payload helpers. The backend is the real authority; these only drive the UI. */
+/**
+ * The session is just the JWT in localStorage; the user's id and username are read from its payload.
+ * The backend is the real authority: these helpers only drive the UI.
+ */
+
+const TOKEN_KEY = "token";
 
 type TokenPayload = { id?: number; username?: string; exp?: number };
+
+export type SessionUser = { id: number; username: string };
+
+export function getToken(): string | null {
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+export function saveToken(token: string): void {
+  localStorage.setItem(TOKEN_KEY, token);
+}
+
+export function clearSession(): void {
+  localStorage.removeItem(TOKEN_KEY);
+}
 
 export function decodeToken(token: string): TokenPayload | null {
   try {
@@ -15,4 +34,13 @@ export function decodeToken(token: string): TokenPayload | null {
 export function isTokenExpired(token: string): boolean {
   const exp = decodeToken(token)?.exp;
   return exp !== undefined && Date.now() / 1000 > exp;
+}
+
+export function getSessionUser(): SessionUser | null {
+  const token = getToken();
+  const payload = token ? decodeToken(token) : null;
+  if (typeof payload?.id !== "number" || typeof payload.username !== "string") {
+    return null;
+  }
+  return { id: payload.id, username: payload.username };
 }

@@ -6,16 +6,15 @@ from fastapi import APIRouter, Query
 
 from app.core.db import DbSession
 from app.routers.deps import CurrentUser
-from app.routers.users.schemas import UserIdsRequest
 from app.services.users import service
 from app.services.users.schemas import UserPreview, UserProfile
 
 router = APIRouter(prefix="/user", tags=["users"])
 
 
-@router.post("/ids", response_model=list[UserPreview], summary="User previews by id (all users when ids is null)")
-def get_users_by_ids(_: CurrentUser, db: DbSession, req: UserIdsRequest) -> list[UserPreview]:
-    return service.list_previews(db, req.ids)
+@router.get("", response_model=list[UserPreview], summary="User previews: all users, or only the given ids")
+def get_users(_: CurrentUser, db: DbSession, ids: Annotated[list[int] | None, Query()] = None) -> list[UserPreview]:
+    return service.list_previews(db, ids)
 
 
 @router.get("/search", response_model=list[UserPreview], summary="Search users by name or username")

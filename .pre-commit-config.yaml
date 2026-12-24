@@ -1,4 +1,7 @@
 # Install once: uvx pre-commit install
+# Generated code is never edited, not even by formatters.
+exclude: ^frontend/src/api-client/
+
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0

@@ -1,12 +1,12 @@
 import { Outlet, ScrollRestoration } from "react-router-dom";
-import SidebarNavigation from "@/components/layout/SidebarNavigation";
+import SidebarNavigation from "@/layouts/SidebarNavigation";
 
 export function AppLayout() {
   return (
-    <div className="h-screen flex flex-row justify-center pr-48 dark:bg-black">
+    <div className="flex h-screen flex-row justify-center pr-48 dark:bg-black">
       <SidebarNavigation />
       <main className="h-screen w-fit overflow-hidden border-r border-gray-600">
-        {/* The active page from AppRouter gets injected here. */}
+        {/* The active page from the router renders here. */}
         <Outlet />
       </main>
       <ScrollRestoration />
