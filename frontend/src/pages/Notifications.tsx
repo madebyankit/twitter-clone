@@ -1,3 +1,5 @@
+import { pluralize } from "@/lib/pluralize";
+import Button from "@/components/ui/Button";
 import { useState } from "react";
 import StatusMessage from "@/components/ui/StatusMessage";
 import { DEMO_NOTIFICATIONS } from "@/features/notifications/demoNotifications";
@@ -12,16 +14,12 @@ export default function Notifications() {
     <div className="flex h-screen w-xl flex-col">
       <div className="flex h-fit flex-row items-center justify-between gap-4 border-b border-gray-600 p-4">
         <h1 className="text-2xl font-bold">
-          {unread.length} new {unread.length === 1 ? "notification" : "notifications"}
+          {pluralize(unread.length, "new notification")}
         </h1>
         {unread.length > 0 && (
-          <button
-            type="button"
-            className="rounded-full border border-gray-500 px-4 py-1.5 text-sm font-semibold hover:bg-white/10"
-            onClick={() => setUnread([])}
-          >
-            Mark as read
-          </button>
+          <Button variant="outline" onClick={() => setUnread([])}>
+            Mark all as read
+          </Button>
         )}
       </div>
       {unread.length > 0 ? (

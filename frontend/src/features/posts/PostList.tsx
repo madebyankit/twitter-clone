@@ -34,7 +34,10 @@ export default function PostList({
                 key={post.header.id}
                 post={post}
                 isSelected={post.header.id === selectedPostId}
-                onSelect={setSelectedPostId}
+                onSelect={(postId) =>
+                  // Selecting the open post again closes its comments.
+                  setSelectedPostId((current) => (current === postId ? null : postId))
+                }
               />
             ))
           )}

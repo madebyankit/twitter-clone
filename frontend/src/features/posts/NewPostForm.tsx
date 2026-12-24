@@ -1,3 +1,4 @@
+import Button from "@/components/ui/Button";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
@@ -52,13 +53,9 @@ export default function NewPostForm() {
             accept="image/jpeg,image/png,image/webp"
             error={errors.image?.message}
           />
-          <button
-            type="submit"
-            disabled={publish.isPending}
-            className="flex h-fit w-fit shrink-0 justify-center rounded-md bg-indigo-500 px-3 py-1.5 text-sm/6 font-semibold text-white hover:bg-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:opacity-60"
-          >
+          <Button type="submit" disabled={publish.isPending}>
             {publish.isPending ? "Posting..." : "Post"}
-          </button>
+          </Button>
         </div>
       </form>
     </div>

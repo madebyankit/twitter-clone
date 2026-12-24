@@ -1,3 +1,4 @@
+import Button from "@/components/ui/Button";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { UserRead } from "@/api-client";
 import {
@@ -10,9 +11,6 @@ import Avatar from "@/components/ui/Avatar";
 import { getErrorMessage } from "@/lib/api";
 import { getSessionUser } from "@/lib/auth";
 import { invalidateOperations } from "@/lib/query-client";
-
-const BUTTON_CLASS =
-  "rounded-full border border-gray-400 px-4 py-2 text-sm font-medium hover:bg-gray-800 disabled:opacity-60";
 
 const refreshFollowData = () =>
   invalidateOperations("getFollowStatus", "getUserProfile", "getUsers", "searchUsers");
@@ -45,23 +43,18 @@ export default function ProfileHeader({ user }: { user: UserRead }) {
             )}
             {followStatus.data &&
               (followStatus.data.follower ? (
-                <button type="button" disabled={isBusy} className={BUTTON_CLASS} onClick={() => unfollow.mutate(target)}>
+                <Button variant="outline" disabled={isBusy} onClick={() => unfollow.mutate(target)}>
                   Unfollow
-                </button>
+                </Button>
               ) : (
-                <button type="button" disabled={isBusy} className={BUTTON_CLASS} onClick={() => follow.mutate(target)}>
+                <Button variant="outline" disabled={isBusy} onClick={() => follow.mutate(target)}>
                   Follow
-                </button>
+                </Button>
               ))}
             {followStatus.data?.following && (
-              <button
-                type="button"
-                disabled={isBusy}
-                className={BUTTON_CLASS}
-                onClick={() => removeFollower.mutate(target)}
-              >
+              <Button variant="outline" disabled={isBusy} onClick={() => removeFollower.mutate(target)}>
                 Remove Follower
-              </button>
+              </Button>
             )}
           </div>
         )}

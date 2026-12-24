@@ -1,3 +1,4 @@
+import Button from "@/components/ui/Button";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
@@ -33,14 +34,12 @@ export default function Login() {
     <>
       <div className="flex min-h-full flex-col justify-center px-6 py-12 lg:px-8">
         <div className="sm:mx-auto sm:w-full sm:max-w-sm">
-          <img
-            alt="Your Company"
-            src="https://tailwindcss.com/plus-assets/img/logos/mark.svg?color=indigo&shade=500"
-            className="mx-auto h-10 w-auto"
-          />
-          <h2 className="mt-10 text-center text-2xl/9 font-bold tracking-tight text-white">
+          <div className="mx-auto grid h-12 w-40 place-content-center rounded-lg bg-gray-800 text-sm font-semibold text-gray-300">
+            Logo
+          </div>
+          <h1 className="mt-10 text-center text-2xl/9 font-bold tracking-tight text-white">
             Log in to Twitter Copy
-          </h2>
+          </h1>
         </div>
 
         <div className="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
@@ -52,6 +51,7 @@ export default function Login() {
               {...register("username")}
               label="Username"
               type="text"
+              autoComplete="username"
               required={true}
               error={errors.username?.message}
             />
@@ -68,13 +68,9 @@ export default function Login() {
               </p>
             )}
             <div>
-              <button
-                type="submit"
-                disabled={login.isPending}
-                className="flex w-full justify-center rounded-md bg-indigo-500 px-3 py-1.5 text-sm/6 font-semibold text-white hover:bg-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
-              >
+              <Button type="submit" disabled={login.isPending} className="w-full">
                 {login.isPending ? "Logging in..." : "Log In"}
-              </button>
+              </Button>
             </div>
           </form>
 

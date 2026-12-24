@@ -1,3 +1,4 @@
+import Button from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 
 interface StatusMessageProps {
@@ -31,13 +32,9 @@ export default function StatusMessage({
       )}
       <p>{message}</p>
       {onRetry && (
-        <button
-          type="button"
-          onClick={onRetry}
-          className="rounded-full border border-gray-500 px-4 py-1.5 text-gray-200 hover:bg-white/10"
-        >
+        <Button variant="outline" onClick={onRetry}>
           Try again
-        </button>
+        </Button>
       )}
     </div>
   );

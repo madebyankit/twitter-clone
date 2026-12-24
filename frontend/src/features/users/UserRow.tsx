@@ -1,3 +1,4 @@
+import { pluralize } from "@/lib/pluralize";
 import { Link } from "react-router-dom";
 import type { UserPreview } from "@/api-client";
 import Avatar from "@/components/ui/Avatar";
@@ -15,8 +16,7 @@ export default function UserRow({ user }: { user: UserPreview }) {
           <span className="min-w-0">
             <span className="block truncate text-sm font-semibold">{user.name}</span>
             <span className="block truncate text-xs text-gray-400">
-              @{user.username} · {user.follower_count}{" "}
-              {user.follower_count === 1 ? "follower" : "followers"}
+              @{user.username} · {pluralize(user.follower_count, "follower")}
             </span>
           </span>
         </span>

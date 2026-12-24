@@ -1,3 +1,4 @@
+import Button from "@/components/ui/Button";
 import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { clearSession } from "@/lib/auth";
@@ -48,16 +49,12 @@ export default function LogoutModal({ isOpen, onClose }: LogoutModalProps) {
         <h2 id="logout-title" className="mb-2 text-xl font-bold">Log out?</h2>
         <p className="mb-6 text-gray-500">Are you sure you want to log out?</p>
         <div className="flex justify-end gap-3">
-          <button type="button" onClick={onClose} className="rounded border px-4 py-2">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
-            type="button"
-            onClick={logout}
-            className="rounded bg-red-500 px-4 py-2 text-white"
-          >
-            Logout
-          </button>
+          </Button>
+          <Button variant="danger" onClick={logout}>
+            Log out
+          </Button>
         </div>
       </div>
     </dialog>
