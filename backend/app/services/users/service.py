@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import NotFoundError
 from app.models import Follow, Post, User
-from app.services.users.schemas import UserPreview, UserProfile, UserRead
+from app.services.users.schemas import UserPreview, UserProfile, UserPublic
 
 
 def _previews(db: Session, users: Sequence[User]) -> list[UserPreview]:
@@ -49,7 +49,7 @@ def get_profile(db: Session, username: str) -> UserProfile:
     if user is None:
         raise NotFoundError("User not found.")
     return UserProfile(
-        base_data=UserRead.model_validate(user),
+        base_data=UserPublic.model_validate(user),
         posts=list(db.scalars(select(Post.id).where(Post.user_id == user.id))),
         followers=list(db.scalars(select(Follow.follower_id).where(Follow.following_id == user.id))),
         following=list(db.scalars(select(Follow.following_id).where(Follow.follower_id == user.id))),

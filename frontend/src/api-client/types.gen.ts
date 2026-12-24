@@ -263,6 +263,8 @@ export type RegisterRequest = {
     name: string;
     /**
      * Username
+     *
+     * 1-30 letters, digits or underscores
      */
     username: string;
     /**
@@ -329,7 +331,7 @@ export type UserPreview = {
  * UserProfile
  */
 export type UserProfile = {
-    base_data: UserRead;
+    base_data: UserPublic;
     /**
      * Posts
      */
@@ -345,7 +347,41 @@ export type UserProfile = {
 };
 
 /**
+ * UserPublic
+ *
+ * What anyone may see about a user.
+ */
+export type UserPublic = {
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Username
+     */
+    username: string;
+    /**
+     * Bio
+     */
+    bio?: string | null;
+    /**
+     * Profile Img Url
+     */
+    profile_img_url?: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
  * UserRead
+ *
+ * A user's own account data, including private fields. Only return it to that user.
  */
 export type UserRead = {
     /**
@@ -361,10 +397,6 @@ export type UserRead = {
      */
     username: string;
     /**
-     * Email
-     */
-    email: string;
-    /**
      * Bio
      */
     bio?: string | null;
@@ -376,6 +408,10 @@ export type UserRead = {
      * Created At
      */
     created_at: string;
+    /**
+     * Email
+     */
+    email: string;
 };
 
 /**

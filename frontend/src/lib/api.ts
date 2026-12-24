@@ -31,9 +31,10 @@ export function configureApiClient(): void {
     baseUrl: API_BASE_URL,
     auth: () => getToken() ?? undefined,
   });
-  client.interceptors.error.use((error, response) => {
+  client.interceptors.error.use((error, response, request) => {
     // A rejected token (expired, or the user no longer exists): end the session.
-    if (response?.status === 401 && getToken()) {
+    // Only for requests that sent one: a wrong password at login is also a 401.
+    if (response?.status === 401 && request?.headers.has("Authorization")) {
       clearSession();
       window.location.replace("/login");
     }

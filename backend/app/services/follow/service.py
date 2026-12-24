@@ -1,6 +1,7 @@
 """Follow relationships between users."""
 
 from sqlalchemy import delete, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.errors import ConflictError, NotFoundError, ValidationError
@@ -26,6 +27,10 @@ def follow(db: Session, user_id: int, target_id: int) -> None:
     if _follows(db, user_id, target_id):
         raise ConflictError("You already follow this user.")
     db.add(Follow(follower_id=user_id, following_id=target_id))
+    try:
+        db.flush()
+    except IntegrityError as exc:  # a concurrent request (e.g. a double click) created the same follow
+        raise ConflictError("You already follow this user.") from exc
 
 
 def unfollow(db: Session, user_id: int, target_id: int) -> None:

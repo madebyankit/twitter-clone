@@ -1,6 +1,6 @@
 import Button from "@/components/ui/Button";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import type { UserRead } from "@/api-client";
+import type { UserPublic } from "@/api-client";
 import {
   followUserMutation,
   getFollowStatusOptions,
@@ -15,7 +15,7 @@ import { invalidateOperations } from "@/lib/query-client";
 const refreshFollowData = () =>
   invalidateOperations("getFollowStatus", "getUserProfile", "getUsers", "searchUsers");
 
-export default function ProfileHeader({ user }: { user: UserRead }) {
+export default function ProfileHeader({ user }: { user: UserPublic }) {
   const isOwnProfile = getSessionUser()?.id === user.id;
   const followStatus = useQuery({
     ...getFollowStatusOptions({ query: { uid: user.id } }),

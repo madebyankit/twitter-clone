@@ -1135,9 +1135,9 @@
           },
           "username": {
             "type": "string",
-            "maxLength": 120,
-            "minLength": 1,
-            "title": "Username"
+            "pattern": "^[A-Za-z0-9_]{1,30}$",
+            "title": "Username",
+            "description": "1-30 letters, digits or underscores"
           },
           "email": {
             "type": "string",
@@ -1236,7 +1236,7 @@
       "UserProfile": {
         "properties": {
           "base_data": {
-            "$ref": "#/components/schemas/UserRead"
+            "$ref": "#/components/schemas/UserPublic"
           },
           "posts": {
             "items": {
@@ -1269,7 +1269,7 @@
         ],
         "title": "UserProfile"
       },
-      "UserRead": {
+      "UserPublic": {
         "properties": {
           "id": {
             "type": "integer",
@@ -1282,10 +1282,6 @@
           "username": {
             "type": "string",
             "title": "Username"
-          },
-          "email": {
-            "type": "string",
-            "title": "Email"
           },
           "bio": {
             "anyOf": [
@@ -1320,10 +1316,67 @@
           "id",
           "name",
           "username",
-          "email",
           "created_at"
         ],
-        "title": "UserRead"
+        "title": "UserPublic",
+        "description": "What anyone may see about a user."
+      },
+      "UserRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "bio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bio"
+          },
+          "profile_img_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Img Url"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "username",
+          "created_at",
+          "email"
+        ],
+        "title": "UserRead",
+        "description": "A user's own account data, including private fields. Only return it to that user."
       },
       "ValidationError": {
         "properties": {

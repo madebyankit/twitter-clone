@@ -3,16 +3,23 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict
 
 
-class UserRead(BaseModel):
+class UserPublic(BaseModel):
+    """What anyone may see about a user."""
+
     model_config = ConfigDict(from_attributes=True)
 
     id: int
     name: str
     username: str
-    email: str
     bio: str | None = None
     profile_img_url: str | None = None
     created_at: datetime
+
+
+class UserRead(UserPublic):
+    """A user's own account data, including private fields. Only return it to that user."""
+
+    email: str
 
 
 class UserPreview(BaseModel):
@@ -24,7 +31,7 @@ class UserPreview(BaseModel):
 
 
 class UserProfile(BaseModel):
-    base_data: UserRead
+    base_data: UserPublic
     posts: list[int]
     followers: list[int]
     following: list[int]

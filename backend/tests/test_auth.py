@@ -43,6 +43,13 @@ def test_register_rejects_password_shorter_than_8(client):
     assert client.post("/auth/new", json=payload).status_code == 422
 
 
+@pytest.mark.parametrize("username", ["bob#2", "a/b", "with space", "x" * 31, ""])
+def test_register_rejects_usernames_that_are_not_url_safe(client, username):
+    payload = {"name": "Bob", "username": username, "email": "bob@example.com", "password": "password123"}
+
+    assert client.post("/auth/new", json=payload).status_code == 422
+
+
 def test_login_with_wrong_password_is_401(client, register):
     register("ann")
 

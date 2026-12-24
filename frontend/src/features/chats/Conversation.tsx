@@ -46,7 +46,7 @@ export default function Conversation({ chat, currentUserId }: ConversationProps)
       return invalidateOperations("getChats");
     },
   });
-  const { mutate: markRead } = useMutation({
+  const { mutate: markRead, isError: markReadFailed } = useMutation({
     ...markChatReadMutation(),
     onSuccess: () => invalidateOperations("getChats"),
   });
@@ -61,6 +61,11 @@ export default function Conversation({ chat, currentUserId }: ConversationProps)
   return (
     <section aria-label={`Conversation with ${other.name}`} className="flex h-full w-xl flex-col">
       <h2 className="bg-gray-800 p-4 text-xl font-medium">{other.name}</h2>
+      {markReadFailed && (
+        <p role="alert" className="bg-red-950 px-4 py-2 text-sm text-red-300">
+          Could not mark this chat as read.
+        </p>
+      )}
       {/* mt-auto (not justify-end) keeps short chats at the bottom while long ones can still scroll up. */}
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-4 no-scrollbar">
         <ol className="mt-auto">

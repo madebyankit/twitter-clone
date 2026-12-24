@@ -60,7 +60,7 @@ def test_profile_lists_post_follower_and_following_ids(client, register):
     assert response.status_code == 200
     body = response.json()
     assert body["base_data"]["username"] == "ann"
-    assert body["base_data"]["email"] == "ann@example.com"
+    assert "email" not in body["base_data"]  # private: other users must not see it
     assert "password_hash" not in body["base_data"]
     assert body["posts"] == [post_id]
     assert body["followers"] == [bob["id"]]

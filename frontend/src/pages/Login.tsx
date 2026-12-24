@@ -8,6 +8,7 @@ import Input from "@/components/ui/Input";
 import { LoginFormSchema, type LoginFormType } from "@/features/auth/schemas";
 import { getErrorMessage } from "@/lib/api";
 import { saveToken } from "@/lib/auth";
+import { queryClient } from "@/lib/query-client";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -16,6 +17,7 @@ export default function Login() {
   const login = useMutation({
     ...loginMutation(),
     onSuccess: (token) => {
+      queryClient.clear(); // never show a previous user's cached data
       saveToken(token.access_token);
       navigate(from, { replace: true });
     },

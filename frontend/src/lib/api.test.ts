@@ -1,5 +1,5 @@
 import { client } from "@/api-client/client.gen";
-import { getUserProfile } from "@/api-client";
+import { getUserProfile, login } from "@/api-client";
 import { ApiError, configureApiClient } from "@/lib/api";
 
 function respondWith(status: number, body: unknown) {
@@ -40,5 +40,15 @@ describe("API client errors", () => {
     const request = vi.mocked(fetch).mock.calls[0][0] as Request;
     expect(request.headers.get("Authorization")).toBe("Bearer abc.def.ghi");
     expect(client.getConfig().baseUrl).toBe("http://localhost:8000");
+  });
+
+  it("keeps the session when a request without a token gets 401 (e.g. wrong password)", async () => {
+    respondWith(401, { code: "unauthenticated", message: "Incorrect username or password.", details: {} });
+    localStorage.setItem("token", "abc.def.ghi");
+
+    const error = await login({ body: { username: "ann", password: "wrong" }, throwOnError: true }).catch((e) => e);
+
+    expect(error.message).toBe("Incorrect username or password.");
+    expect(localStorage.getItem("token")).toBe("abc.def.ghi");
   });
 });
